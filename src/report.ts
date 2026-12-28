@@ -20,8 +20,8 @@ const Evidence = z.object({
   resultId: z.string().describe('Id of the tool result this comes from, for example "R3".'),
   supportsCause: z.boolean().describe("True if this supports the cause, false if it is only context."),
   statement: z.string().max(400).describe("What this shows, in one sentence."),
-  number: z.number().optional().describe("A sample value exactly as the result shows it. Do not calculate."),
-  quote: z.string().max(400).optional().describe("Text copied exactly from the result, such as part of a log line."),
+  number: z.number().optional().describe("For metrics: one sample value exactly as the result shows it. Do not calculate."),
+  quote: z.string().max(400).optional().describe("For logs and commits: one unbroken piece of text copied character by character. No ellipsis, no paraphrase."),
 });
 export type Evidence = z.infer<typeof Evidence>;
 

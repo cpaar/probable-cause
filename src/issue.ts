@@ -87,7 +87,10 @@ export function renderIssue(config: Config, run: Run & { outcome: Outcome }): { 
   } else {
     out.push(`**Most likely cause: \`${cause}\`** (confidence: ${report!.confidence})`);
   }
-  if (report) out.push(plain(report.explanation));
+  if (report) {
+    out.push(plain(report.explanation));
+    out.push("_Only the items under Evidence were compared with the query results. All other text is the agent's own wording._");
+  }
 
   out.push("## What is affected");
   out.push(

@@ -30,6 +30,8 @@ How to work:
 - Start from the alert's start time and compare with the time before it.
 - Discover metric names and labels instead of guessing them.
 - Every tool result starts with an id such as [R3]. Evidence must name that id and copy a sample value or a text exactly. Do not calculate or round values.
+- Evidence that cannot be found in its result is discarded. Cite metrics with "number", logs and commits with "quote".
+- Take durations from timestamps in the results, and do not claim to have checked something you did not open.
 - Query so that the value you want to cite appears in the result itself.
 - If the evidence does not single out one cause, report "unknown". That is a good answer, a guess is not.
 - Finish by calling ${REPORT_TOOL} once. You can only read; a person decides what to do.
