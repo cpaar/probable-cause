@@ -3,9 +3,10 @@
 Evidence-based triage for data pipeline alerts: it takes a Grafana alert, investigates it
 over MCP with read-only access, and files a GitHub issue with a cause backed by checked evidence.
 
-> **Status: milestone 1, in progress.** One alert (consumer lag) and one fault (slow consumer) are
-> wired up. The path from alert to issue works, but no investigation with a real model has been run
-> yet, and there are no evaluation results.
+> **Status: milestone 1 of 3.** One alert (consumer lag) and one fault (slow consumer) work end to end
+> with a real model. There is no evaluation yet, so nothing here says how often the agent is right.
+
+See [an issue it filed](docs/example-issue.md), unedited.
 
 ## How it works
 
@@ -41,11 +42,24 @@ Every run is recorded in `data/runs/`, including all tool calls, tokens and cost
 
 ## Evaluation
 
-No results yet. Planned: six faults with a known cause, at least three runs each, compared with a
+Not done yet. Planned: six faults with a known cause, at least three runs each, compared with a
 single model call that sees only the alert.
+
+Two manual runs of the slow-consumer fault with Claude Haiku 5.5 on 2026-12-28 show the order of magnitude,
+not a hit rate. The instructions for citing evidence were changed between them:
+
+| Run | Cause | Evidence that matched | Tool calls | Time | Cost |
+| --- | --- | --- | --- | --- | --- |
+| 1 | correct | 5 of 7 | 17 | 38 s | $0.009 |
+| 2 | correct | 6 of 6 | 18 | 50 s | $0.011 |
 
 ## Known limits
 
+- Only cited evidence is checked. The explanation around it can be wrong: in run 1 the agent wrote that a
+  slowdown of under two minutes had lasted "over 10 minutes".
+- Runs share one metrics history. In run 2 the agent mixed in the previous fault and dated the start too early.
+  The evaluation needs a clean history for every run.
+- This fault is an easy one, because the consumer logs the duration of each processing step.
 - The evidence check proves that a cited value exists, not that it supports the conclusion.
 - The agent picks from a closed list of causes, which makes the task easier than in real life.
 - Links in the issues point to a Grafana on your own machine.
