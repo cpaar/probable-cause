@@ -9,4 +9,4 @@ second model, whose mistakes would end up in the published numbers.
 its more open tasks.
 
 **Cost:** The list hints at possible answers. To limit that, it contains causes no
-scenario triggers, and the baseline without tools will get the same list.
+scenario triggers, and the baseline without tools gets the same causes.
