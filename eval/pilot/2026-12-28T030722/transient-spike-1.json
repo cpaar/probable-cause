@@ -1,0 +1,8 @@
+{
+  "scenario": "transient-spike",
+  "attempt": 1,
+  "expected": "transient_spike",
+  "verdict": "invalid",
+  "requeries": [],
+  "reason": "no alert arrived"
+}
