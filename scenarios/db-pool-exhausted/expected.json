@@ -1,0 +1,5 @@
+{
+  "title": "Database pool exhausted",
+  "cause": "db_pool_exhausted",
+  "active": "sum(db_pool_connections{state=\"in_use\"}) == sum(db_pool_max_connections) and sum(db_pool_connections{state=\"waiting\"}) > 0"
+}

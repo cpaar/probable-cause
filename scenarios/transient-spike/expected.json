@@ -1,0 +1,5 @@
+{
+  "title": "False alarm: short spike",
+  "cause": "transient_spike",
+  "active": "max_over_time(sum(kafka_consumergroup_lag{topic=\"orders\"})[5m:5s]) > 300 and sum(kafka_consumergroup_lag{topic=\"orders\"}) < 300"
+}

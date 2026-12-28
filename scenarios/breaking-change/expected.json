@@ -1,0 +1,5 @@
+{
+  "title": "Bad commit changes the data format",
+  "cause": "breaking_change",
+  "active": "count(rate(orders_failed_total{stage=\"parse\"}[30s]) > 0) == 3"
+}
