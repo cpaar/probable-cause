@@ -27,7 +27,7 @@ test("invalid attempts are shown but not counted in the rate", () => {
   const result = (verdict: Result["verdict"], r?: Run): Result =>
     ({ scenario: "s", attempt: 1, expected: "poison_message", verdict, requeries: [], run: r });
   const out = table([result("correct", run("poison_message")), result("invalid")], { s: "S" });
-  assert.match(out, /\| S \| 1 of 1 \| 0 \| 0 \| 1 \|/);
+  assert.match(out, /\| S \| 1 of 1 \| 0 of 0 \| 0 \| 0 \| 1 \|/);
 });
 
 test("finds the sample a cited number refers to", () => {

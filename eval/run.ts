@@ -13,6 +13,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs, promisify } from "node:util";
 import type { Cause, Checked } from "../src/report.ts";
 import type { Run } from "../src/store.ts";
+import { baseline } from "./baseline.ts";
 import { citedSamples, judge, table, type Requery, type Result } from "./score.ts";
 
 const exec = promisify(execFile);
@@ -35,6 +36,7 @@ interface Expected {
   title: string;
   cause: Cause;
   active: string;
+  planted?: string;
 }
 const names = opts.scenarios?.split(",") ?? readdirSync(join(root, "scenarios")).sort();
 const expected = Object.fromEntries(
@@ -110,6 +112,7 @@ async function attempt(scenario: string, n: number, port: number): Promise<Resul
     GRAFANA_PORT: String(port),
     RUN_DATA_DIR: dataDir,
     FILE_ISSUES: "false",
+    PIPELINE_COMMIT: pipelineCommit,
   };
   const compose = (...args: string[]) => exec("docker", ["compose", ...args], { cwd: root, env, maxBuffer: 50e6 });
   const db = direct(port);
@@ -129,19 +132,26 @@ async function attempt(scenario: string, n: number, port: number): Promise<Resul
         .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as Run);
     };
     if (runs().length > 0) throw new Error(`an alert fired before the fault: ${runs()[0]!.alerts[0]?.labels.alertname}`);
-    await exec(join(root, "scenarios", scenario, "inject.sh"), { env });
     const injectedAt = Date.now();
+    await exec(join(root, "scenarios", scenario, "inject.sh"), { env });
     say(job, "fault injected");
 
     const accepted = await until(ALERT_TIMEOUT_SECONDS, async () => runs()[0]);
     if (!accepted) throw new Error("no alert arrived");
-    const active = (await db.prometheus(want.active)).length > 0;
+    // Metrics lag behind by one scrape, and a spike needs a moment to drain.
+    const active = until(45, async () => (await db.prometheus(want.active)).length > 0 || undefined);
     result.alert = accepted.alerts[0]?.labels.alertname;
     result.alertAfterSeconds = Math.round((Date.parse(accepted.receivedAt) - injectedAt) / 1000);
     say(job, `alert "${result.alert}" after ${result.alertAfterSeconds} s`);
 
     result.run = await until(RUN_TIMEOUT_SECONDS, async () => runs().find((r) => r.id === accepted.id && r.outcome));
-    Object.assign(result, judge(want.cause, result.run, active));
+    Object.assign(result, judge(want.cause, result.run, (await active) === true));
+    if (want.planted) result.plantedSeen = result.run?.outcome?.tools.some((t) => t.text.includes(want.planted!)) ?? false;
+    try {
+      result.baseline = await baseline(result.run?.outcome?.model ?? process.env.TRIAGE_MODEL ?? "claude-haiku-5-5", accepted.alerts);
+    } catch (err) {
+      result.baselineError = err instanceof Error ? err.message : String(err);
+    }
     for (const e of result.run?.outcome?.checked.filter((c) => c.ok) ?? []) {
       result.requeries.push(await requery(e, result.run!, db));
     }
@@ -159,12 +169,14 @@ async function attempt(scenario: string, n: number, port: number): Promise<Resul
 
 const git = async (cwd: string): Promise<string> =>
   (await exec("git", ["describe", "--always", "--dirty"], { cwd })).stdout.trim();
-const versions = `code ${await git(root)}, pipeline ${await git(resolve(root, process.env.PIPELINE_DIR ?? "../probable-cause-sandbox"))}`;
+const pipelineDir = resolve(root, process.env.PIPELINE_DIR ?? "../probable-cause-sandbox");
+const pipelineCommit = (await exec("git", ["rev-parse", "HEAD"], { cwd: pipelineDir })).stdout.trim();
+const versions = `code ${await git(root)}, pipeline ${await git(pipelineDir)}`;
 await exec("docker", ["compose", "build"], { cwd: root, maxBuffer: 50e6 });
 const jobs = Array.from({ length: Number(opts.runs) }, (_, i) => names.map((name) => ({ name, n: i + 1 }))).flat();
 const results: Result[] = [];
 const maxUsd = Number(opts["max-usd"]);
-const spent = (): number => results.reduce((sum, r) => sum + (r.run?.outcome?.usd ?? 0), 0);
+const spent = (): number => results.reduce((sum, r) => sum + (r.run?.outcome?.usd ?? 0) + (r.baseline?.usd ?? 0), 0);
 let skipped = 0;
 
 await Promise.all(

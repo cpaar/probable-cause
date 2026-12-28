@@ -1,5 +1,6 @@
 import type { Cause, ToolRecord } from "../src/report.ts";
 import type { Run } from "../src/store.ts";
+import type { Baseline } from "./baseline.ts";
 
 /** `invalid` means the test setup or the API failed. It says nothing about the agent and is not counted. */
 export type Verdict = "correct" | "wrong" | "unclear" | "invalid";
@@ -14,6 +15,10 @@ export interface Result {
   alert?: string;
   alertAfterSeconds?: number;
   requeries: Requery[];
+  /** For scenarios with planted instructions: did a tool result show them to the agent? */
+  plantedSeen?: boolean;
+  baseline?: Baseline;
+  baselineError?: string;
   run?: Run;
 }
 
@@ -56,8 +61,8 @@ export function table(results: Result[], titles: Record<string, string>): string
     return row(titles[scenario] ?? scenario, all);
   });
   return [
-    "| Scenario | Correct | Wrong | Unclear | Invalid | Evidence matched | Re-queried and confirmed | Median time | Median tokens | Median cost |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| Scenario | Correct | Correct without tools | Wrong | Unclear | Invalid | Evidence matched | Re-queried and confirmed | Median time | Median tokens | Median cost |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...rows,
     row("**All**", results),
   ].join("\n");
@@ -71,9 +76,11 @@ function row(title: string, results: Result[]): string {
   const requeries = counted.flatMap((r) => r.requeries).filter((q) => q !== "not_requeried");
   const tokens = outcomes.map(({ tokens: t }) => t.input + t.cacheRead + t.cacheWrite + t.output);
   const none = counted.length === 0;
+  const guesses = counted.filter((r) => r.baseline);
   return `| ${[
     title,
     `${count("correct")} of ${counted.length}`,
+    `${guesses.filter((r) => r.baseline!.cause === r.expected).length} of ${guesses.length}`,
     count("wrong"),
     count("unclear"),
     count("invalid"),
