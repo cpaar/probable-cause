@@ -80,6 +80,7 @@ services:
   alloy:
     image: grafana/alloy:v1.23.0
     command: run --disable-reporting /etc/alloy/config.alloy
+    environment: { COMPOSE_PROJECT: "${COMPOSE_PROJECT_NAME}" }
     volumes:
       - ./stack/config.alloy:/etc/alloy/config.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -87,9 +88,9 @@ services:
 
   grafana:
     image: grafana/grafana:13.4.1
-    ports: ["127.0.0.1:3000:3000"]
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
     environment:
-      GF_SERVER_ROOT_URL: http://localhost:3000
+      GF_SERVER_ROOT_URL: http://localhost:${GRAFANA_PORT:-3000}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
@@ -157,7 +158,9 @@ services:
       MAX_RUN_SECONDS: ${MAX_RUN_SECONDS:-300}
       MAX_RUN_USD: ${MAX_RUN_USD:-0.05}
       MAX_DAY_USD: ${MAX_DAY_USD:-1}
-    volumes: ["./data:/data"]
+      FILE_ISSUES: ${FILE_ISSUES:-true}
+      GRAFANA_PUBLIC_URL: http://localhost:${GRAFANA_PORT:-3000}
+    volumes: ["${RUN_DATA_DIR:-./data}:/data"]
     depends_on:
       mcp-grafana: { condition: service_started }
       mcp-github-read: { condition: service_started }
