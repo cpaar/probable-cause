@@ -31,3 +31,57 @@ groups:
               expression: A
               conditions:
                 - evaluator: { type: gt, params: [300] }
+
+      - uid: stale-data
+        title: Stored orders are stale
+        condition: C
+        for: 30s
+        noDataState: KeepLast
+        execErrState: KeepLast
+        labels: { severity: warning, pipeline: orders }
+        annotations:
+          summary: The newest order in PostgreSQL is too old.
+          description: No order created within the last 60 seconds has been stored.
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model:
+              refId: A
+              instant: true
+              expr: time() - max(orders_newest_stored_timestamp_seconds > 0)
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [60] }
+
+      - uid: error-rate
+        title: Order error rate high
+        condition: C
+        for: 20s
+        noDataState: KeepLast
+        execErrState: KeepLast
+        labels: { severity: warning, pipeline: orders }
+        annotations:
+          summary: A high share of attempts to process an order fails.
+          description: More than 5 % of processing attempts failed over the last minute.
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model:
+              refId: A
+              instant: true
+              expr: (sum(rate(orders_failed_total[1m])) or vector(0)) / (sum(rate(orders_failed_total[1m])) + sum(rate(orders_processed_total[1m])) or vector(1))
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.05] }
