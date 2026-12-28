@@ -1,0 +1,394 @@
+{
+  "scenario": "slow-consumer",
+  "attempt": 2,
+  "expected": "slow_processing",
+  "verdict": "correct",
+  "requeries": [
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed"
+  ],
+  "alert": "Consumer lag high",
+  "alertAfterSeconds": 60,
+  "run": {
+    "id": "20261228025730-5d7a9063",
+    "receivedAt": "2026-12-28T02:57:30.021Z",
+    "alerts": [
+      {
+        "status": "firing",
+        "labels": {
+          "alertname": "Consumer lag high",
+          "grafana_folder": "Pipeline",
+          "pipeline": "orders",
+          "severity": "warning"
+        },
+        "annotations": {
+          "description": "More than 300 messages have been waiting for at least 30 seconds.",
+          "summary": "The order-writer consumer group is falling behind on topic orders."
+        },
+        "startsAt": "2026-12-28T02:57:20Z",
+        "values": {
+          "A": 826,
+          "C": 1
+        },
+        "fingerprint": "09843ad23eda182e",
+        "generatorURL": "http://localhost:3101/alerting/grafana/consumer-lag/view?orgId=1"
+      }
+    ],
+    "outcome": {
+      "stop": "reported",
+      "model": "claude-haiku-5-5",
+      "steps": 9,
+      "usd": 0.0071313,
+      "tokens": {
+        "input": 20,
+        "cacheRead": 111780,
+        "cacheWrite": 26156,
+        "output": 5484
+      },
+      "tools": [
+        {
+          "id": "R1",
+          "tool": "list_prometheus_metric_names",
+          "args": {
+            "regex": ".*(lag|consumer|kafka).*",
+            "limit": 30,
+            "startRfc3339": "now-3h"
+          },
+          "at": "2026-12-28T02:57:32.374Z",
+          "text": "[\"kafka_broker_info\",\"kafka_brokers\",\"kafka_consumergroup_current_offset\",\"kafka_consumergroup_current_offset_sum\",\"kafka_consumergroup_lag\",\"kafka_consumergroup_lag_sum\",\"kafka_consumergroup_members\",\"kafka_exporter_build_info\",\"kafka_topic_partition_current_offset\",\"kafka_topic_partition_in_sync_replica\",\"kafka_topic_partition_leader\",\"kafka_topic_partition_leader_is_preferred\",\"kafka_topic_partition_oldest_offset\",\"kafka_topic_partition_replicas\",\"kafka_topic_partition_under_replicated_partition\",\"kafka_topic_partitions\",\"nodejs_eventloop_lag_max_seconds\",\"nodejs_eventloop_lag_mean_seconds\",\"nodejs_eventloop_lag_min_seconds\",\"nodejs_eventloop_lag_p50_seconds\",\"nodejs_eventloop_lag_p90_seconds\",\"nodejs_eventloop_lag_p99_seconds\",\"nodejs_eventloop_lag_seconds\",\"nodejs_eventloop_lag_stddev_seconds\"]",
+          "isError": false
+        },
+        {
+          "id": "R2",
+          "tool": "alerting_rules_read",
+          "args": {
+            "operation": "list",
+            "label_selectors": [
+              "{pipeline=\"orders\"}"
+            ]
+          },
+          "at": "2026-12-28T02:57:32.374Z",
+          "text": "{\"rules\":[{\"uid\":\"consumer-lag\",\"title\":\"Consumer lag high\",\"state\":\"firing\",\"health\":\"ok\",\"folder_uid\":\"dg8li77qe9g5ce\",\"rule_group\":\"pipeline\",\"for\":\"30s\",\"last_evaluation\":\"2026-12-28T02:57:30Z\",\"labels\":{\"pipeline\":\"orders\",\"severity\":\"warning\"},\"annotations\":{\"description\":\"More than 300 messages have been waiting for at least 30 seconds.\",\"summary\":\"The order-writer consumer group is falling behind on topic orders.\"}},{\"uid\":\"stale-data\",\"title\":\"Stored orders are stale\",\"state\":\"normal\",\"health\":\"ok\",\"folder_uid\":\"dg8li77qe9g5ce\",\"rule_group\":\"pipeline\",\"for\":\"30s\",\"last_evaluation\":\"2026-12-28T02:57:20Z\",\"labels\":{\"pipeline\":\"orders\",\"severity\":\"warning\"},\"annotations\":{\"description\":\"No order created within the last 60 seconds has been stored.\",\"summary\":\"The newest order in PostgreSQL is too old.\"}},{\"uid\":\"error-rate\",\"title\":\"Order error rate high\",\"state\":\"normal\",\"health\":\"ok\",\"folder_uid\":\"dg8li77qe9g5ce\",\"rule_group\":\"pipeline\",\"for\":\"20s\",\"last_evaluation\":\"2026-12-28T02:57:20Z\",\"labels\":{\"pipeline\":\"orders\",\"severity\":\"warning\"},\"annotations\":{\"description\":\"More than 5 % of processing attempts failed over the last minute.\",\"summary\":\"A high share of attempts to process an order fails.\"}}],\"truncated\":false}",
+          "isError": false
+        },
+        {
+          "id": "R3",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (consumergroup, topic) (kafka_consumergroup_lag_sum{consumergroup=~\".*order.*\"})",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T02:57:35.325Z",
+          "text": "{\"data\":[{\"metric\":{\"consumergroup\":\"order-writer\",\"topic\":\"orders\"},\"values\":[[1798426500,\"10\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28consumergroup%2C+topic%29+%28kafka_consumergroup_lag_sum%7Bconsumergroup%3D~%5C%22.%2Aorder.%2A%5C%22%7D%29%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R4",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (consumergroup) (kafka_consumergroup_members{consumergroup=~\".*order.*\"})",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T02:57:35.325Z",
+          "text": "{\"data\":[{\"metric\":{\"consumergroup\":\"order-writer\"},\"values\":[[1798426500,\"1\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28consumergroup%29+%28kafka_consumergroup_members%7Bconsumergroup%3D~%5C%22.%2Aorder.%2A%5C%22%7D%29%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R5",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(kafka_topic_partition_current_offset{topic=~\".*order.*\"}[5m]))",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T02:57:35.325Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798426500,\"17.276661257861633\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28kafka_topic_partition_current_offset%7Btopic%3D~%5C%22.%2Aorder.%2A%5C%22%7D%5B5m%5D%29%29%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R6",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "kafka_consumergroup_lag{consumergroup=\"order-writer\"}",
+            "queryType": "range",
+            "startTime": "now-1h",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:57:38.008Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"kafka_consumergroup_lag\",\"consumergroup\":\"order-writer\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\",\"partition\":\"0\",\"topic\":\"orders\"},\"values\":[[1798426260,\"6\"],[1798426320,\"7\"],[1798426380,\"5\"],[1798426440,\"5\"],[1798426500,\"5\"],[1798426560,\"6\"],[1798426620,\"152\"]]},{\"metric\":{\"__name__\":\"kafka_consumergroup_lag\",\"consumergroup\":\"order-writer\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\",\"partition\":\"1\",\"topic\":\"orders\"},\"values\":[[1798426260,\"6\"],[1798426320,\"7\"],[1798426380,\"7\"],[1798426440,\"7\"],[1798426500,\"5\"],[1798426560,\"3\"],[1798426620,\"176\"]]},{\"metric\":{\"__name__\":\"kafka_consumergroup_lag\",\"consumergroup\":\"order-writer\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\",\"partition\":\"2\",\"topic\":\"orders\"},\"values\":[[1798426260,\"8\"],[1798426320,\"2\"],[1798426380,\"3\"],[1798426440,\"3\"],[1798426500,\"0\"],[1798426560,\"1\"],[1798426620,\"157\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kafka_consumergroup_lag%7Bconsumergroup%3D%5C%22order-writer%5C%22%7D%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R7",
+          "tool": "list_loki_label_values",
+          "args": {
+            "labelName": "app",
+            "startRfc3339": "now-1h"
+          },
+          "at": "2026-12-28T02:57:38.008Z",
+          "text": "[]",
+          "isError": false
+        },
+        {
+          "id": "R8",
+          "tool": "list_loki_label_names",
+          "args": {
+            "startRfc3339": "now-1h"
+          },
+          "at": "2026-12-28T02:57:41.470Z",
+          "text": "[\"service\",\"service_name\"]",
+          "isError": false
+        },
+        {
+          "id": "R9",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (topic) (rate(kafka_topic_partition_current_offset{topic=\"orders\"}[1m]))",
+            "queryType": "range",
+            "startTime": "now-1h",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:57:41.470Z",
+          "text": "{\"data\":[{\"metric\":{\"topic\":\"orders\"},\"values\":[[1798426260,\"9.303213333333334\"],[1798426320,\"19.272727272727273\"],[1798426380,\"19.272727272727273\"],[1798426440,\"19.272727272727273\"],[1798426500,\"19.272727272727273\"],[1798426560,\"19.272727272727273\"],[1798426620,\"19.272727272727273\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28topic%29+%28rate%28kafka_topic_partition_current_offset%7Btopic%3D%5C%22orders%5C%22%7D%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R10",
+          "tool": "list_loki_label_values",
+          "args": {
+            "labelName": "service_name",
+            "startRfc3339": "now-1h"
+          },
+          "at": "2026-12-28T02:57:44.149Z",
+          "text": "[\"consumer\",\"kafka\",\"postgres\",\"producer\"]",
+          "isError": false
+        },
+        {
+          "id": "R11",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (consumergroup) (rate(kafka_consumergroup_current_offset{consumergroup=\"order-writer\"}[1m]))",
+            "queryType": "range",
+            "startTime": "now-1h",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:57:44.150Z",
+          "text": "{\"data\":[{\"metric\":{\"consumergroup\":\"order-writer\"},\"values\":[[1798426260,\"7.775075\"],[1798426320,\"19.27272727272727\"],[1798426380,\"19.272727272727273\"],[1798426440,\"19.272727272727273\"],[1798426500,\"19.363636363636363\"],[1798426560,\"19.272727272727273\"],[1798426620,\"10.636363636363637\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28consumergroup%29+%28rate%28kafka_consumergroup_current_offset%7Bconsumergroup%3D%5C%22order-writer%5C%22%7D%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R12",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{service_name=\"consumer\"} |~ \"(?i)error|warn|slow|timeout|retry\"",
+            "startRfc3339": "now-20m",
+            "limit": 20
+          },
+          "at": "2026-12-28T02:57:46.659Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"lines_filtered\",\"summary\":\"The stream selector has logs in this range, but the pipeline removed every line.\",\"possibleCauses\":[],\"suggestedActions\":[\"Remove line filters and parsers one at a time to find the one that drops them.\"],\"debug\":{\"timeRange\":\"2026-12-28T02:37:46Z to 2026-12-28T02:57:46Z\"}},\"metadata\":{\"linesReturned\":0,\"maxLinesAllowed\":20,\"resultsTruncated\":false,\"totalLinesScanned\":41,\"startTime\":\"now-20m\",\"endTime\":\"2026-12-28T02:57:46Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R13",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{service_name=\"postgres\"}",
+            "startRfc3339": "now-20m",
+            "limit": 20
+          },
+          "at": "2026-12-28T02:57:46.659Z",
+          "text": "{\"data\":[{\"timestamp\":\"1798426541365768590\",\"line\":\"2026-12-28 02:55:41.365 UTC [75] LOG:  checkpoint complete: wrote 160 buffers (1.0%), wrote 6 SLRU buffers; 1 WAL file(s) added, 0 removed, 0 recycled; write=16.135 s, sync=0.005 s, total=16.158 s; sync files=23, longest=0.002 s, average=0.001 s; distance=2437 kB, estimate=2437 kB; lsn=0/1E709C8, redo lsn=0/1E2E2D8\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426525208394388\",\"line\":\"2026-12-28 02:55:25.208 UTC [75] LOG:  checkpoint starting: time\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426225114368930\",\"line\":\"2026-12-28 02:50:25.114 UTC [1] LOG:  database system is ready to accept connections\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426225112049847\",\"line\":\"2026-12-28 02:50:25.111 UTC [77] LOG:  database system was shut down at 2026-12-28 02:50:25 UTC\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426225108645638\",\"line\":\"2026-12-28 02:50:25.108 UTC [1] LOG:  listening on Unix socket \\\"/var/run/postgresql/.s.PGSQL.5432\\\"\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426225106441513\",\"line\":\"2026-12-28 02:50:25.106 UTC [1] LOG:  listening on IPv6 address \\\"::\\\", port 5432\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426225106436347\",\"line\":\"2026-12-28 02:50:25.106 UTC [1] LOG:  listening on IPv4 address \\\"0.0.0.0\\\", port 5432\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426225106330513\",\"line\":\"2026-12-28 02:50:25.106 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426225094781097\",\"line\":\"PostgreSQL init process complete; ready for start up.\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426225094290097\",\"line\":\"server stopped\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426225094059388\",\"line\":\" done\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426225063617597\",\"line\":\"2026-12-28 02:50:25.063 UTC [53] LOG:  database system is shut down\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426225057924930\",\"line\":\"2026-12-28 02:50:25.057 UTC [57] LOG:  checkpoint complete: wrote 956 buffers (5.8%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.049 s, total=0.061 s; sync files=308, longest=0.004 s, average=0.001 s; distance=4452 kB, estimate=4452 kB; lsn=0/1BCCED8, redo lsn=0/1BCCED8\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426224997918680\",\"line\":\"2026-12-28 02:50:24.997 UTC [57] LOG:  checkpoint starting: shutdown immediate\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426224997196263\",\"line\":\"2026-12-28 02:50:24.997 UTC [57] LOG:  shutting down\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426224996605180\",\"line\":\"2026-12-28 02:50:24.996 UTC [53] LOG:  background worker \\\"logical replication launcher\\\" (PID 62) exited with exit code 1\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426224995368430\",\"line\":\"2026-12-28 02:50:24.995 UTC [53] LOG:  aborting any active transactions\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426224993994888\",\"line\":\"waiting for server to shut down....2026-12-28 02:50:24.993 UTC [53] LOG:  received fast shutdown request\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426224992725138\",\"line\":\"CREATE INDEX\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426224991963763\",\"line\":\"CREATE TABLE\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}}],\"metadata\":{\"linesReturned\":20,\"maxLinesAllowed\":20,\"resultsTruncated\":true,\"totalLinesScanned\":48,\"startTime\":\"now-20m\",\"endTime\":\"2026-12-28T02:57:46Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R14",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{service_name=\"consumer\"}",
+            "startRfc3339": "now-15m",
+            "limit": 25
+          },
+          "at": "2026-12-28T02:57:49.171Z",
+          "text": "{\"data\":[{\"timestamp\":\"1798426666583795092\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:57:46.583Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":37,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":400,\\\"avgStoreMs\\\":2}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426651584455085\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:57:31.583Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":38,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":400,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426636582218884\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:57:16.582Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":37,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":400,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426621582090877\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:57:01.581Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":37,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":400,\\\"avgStoreMs\\\":2}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426606580776176\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:56:46.580Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":38,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":400,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426591579348044\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:56:31.579Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":254,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":9,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426576580237842\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:56:16.579Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426561579425794\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:56:01.579Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426546577813967\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:55:46.577Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426531577053044\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:55:31.576Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426516576911384\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:55:16.576Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":285,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426501577181002\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:55:01.576Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426486575212676\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:54:46.575Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426471573460627\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:54:31.573Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426456572416676\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:54:16.572Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426441572449585\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:54:01.572Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426426572288426\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:53:46.572Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":285,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426411572050835\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:53:31.571Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426396570931384\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:53:16.570Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426381570538544\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:53:01.570Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":285,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426366568320384\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:52:46.568Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426351568856002\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:52:31.568Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426336569401343\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:52:16.569Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426321568875794\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:52:01.568Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":285,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426306569327884\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:51:46.569Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}}],\"metadata\":{\"linesReturned\":25,\"maxLinesAllowed\":25,\"resultsTruncated\":true,\"totalLinesScanned\":42,\"startTime\":\"now-15m\",\"endTime\":\"2026-12-28T02:57:49Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R15",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{service_name=\"kafka\"}",
+            "startRfc3339": "now-15m",
+            "limit": 5
+          },
+          "at": "2026-12-28T02:57:49.171Z",
+          "text": "{\"data\":[{\"timestamp\":\"1798426234430989420\",\"line\":\"[2026-12-28 02:50:34,430] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=46] Assignment received from leader rdkafka-09c55130-2c94-42b8-9503-860058556311 for group order-writer for generation 1. The group has 1 members, 0 of which are static. (org.apache.kafka.coordinator.group.GroupMetadataManager)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426234423645837\",\"line\":\"[2026-12-28 02:50:34,423] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=46] Stabilized group order-writer generation 1 with 1 members. (org.apache.kafka.coordinator.group.GroupMetadataManager)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426234419466128\",\"line\":\"[2026-12-28 02:50:34,419] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=46] Preparing to rebalance group order-writer in state PreparingRebalance with old generation 0 (reason: Adding new member rdkafka-09c55130-2c94-42b8-9503-860058556311 with group instance id null; client reason: not provided). (org.apache.kafka.coordinator.group.GroupMetadataManager)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426234419452253\",\"line\":\"[2026-12-28 02:50:34,418] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=46] Pending dynamic member with id rdkafka-09c55130-2c94-42b8-9503-860058556311 joins group order-writer in Empty state. Adding to the group now. (org.apache.kafka.coordinator.group.GroupMetadataManager)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426234408426753\",\"line\":\"[2026-12-28 02:50:34,408] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=46] Dynamic member with unknown member id joins group order-writer in Empty state. Created a new member id rdkafka-09c55130-2c94-42b8-9503-860058556311 and requesting the member to rejoin with this id. (org.apache.kafka.coordinator.group.GroupMetadataManager)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}}],\"metadata\":{\"linesReturned\":5,\"maxLinesAllowed\":5,\"resultsTruncated\":true,\"totalLinesScanned\":2672,\"startTime\":\"now-15m\",\"endTime\":\"2026-12-28T02:57:49Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R16",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{service_name=\"consumer\"} |~ \"(?i)enrich|deploy|config|version|start\"",
+            "startRfc3339": "now-2h",
+            "limit": 10
+          },
+          "at": "2026-12-28T02:57:53.289Z",
+          "text": "{\"data\":[{\"timestamp\":\"1798426666583795092\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:57:46.583Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":37,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":400,\\\"avgStoreMs\\\":2}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426651584455085\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:57:31.583Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":38,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":400,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426636582218884\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:57:16.582Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":37,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":400,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426621582090877\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:57:01.581Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":37,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":400,\\\"avgStoreMs\\\":2}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426606580776176\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:56:46.580Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":38,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":400,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426591579348044\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:56:31.579Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":254,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":9,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426576580237842\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:56:16.579Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426561579425794\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:56:01.579Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426546577813967\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:55:46.577Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426531577053044\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:55:31.576Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":290,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":2,\\\"avgStoreMs\\\":1}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}}],\"metadata\":{\"linesReturned\":10,\"maxLinesAllowed\":10,\"resultsTruncated\":true,\"totalLinesScanned\":42,\"startTime\":\"now-2h\",\"endTime\":\"2026-12-28T02:57:53Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R17",
+          "tool": "list_commits",
+          "args": {
+            "owner": "cpaar",
+            "repo": "probable-cause-sandbox",
+            "perPage": 5,
+            "fields": [
+              "sha",
+              "commit"
+            ]
+          },
+          "at": "2026-12-28T02:57:53.289Z",
+          "text": "[{\"commit\":{\"author\":{\"date\":\"2026-12-28T01:29:51Z\",\"email\":\"christian.paar@icloud.com\",\"name\":\"Christian Paar\"},\"committer\":{\"date\":\"2026-12-28T01:29:51Z\",\"email\":\"christian.paar@icloud.com\",\"name\":\"Christian Paar\"},\"message\":\"Add container image and README\\n\\nCo-Authored-By: Claude Opus 5.6 \\u003cnoreply@anthropic.com\\u003e\"},\"sha\":\"c2f67f9a34c8d3821cabfac2705672390707f479\"},{\"commit\":{\"author\":{\"date\":\"2026-12-28T01:29:51Z\",\"email\":\"christian.paar@icloud.com\",\"name\":\"Christian Paar\"},\"committer\":{\"date\":\"2026-12-28T01:29:51Z\",\"email\":\"christian.paar@icloud.com\",\"name\":\"Christian Paar\"},\"message\":\"Add consumer that enriches and stores orders\\n\\nCo-Authored-By: Claude Opus 5.6 \\u003cnoreply@anthropic.com\\u003e\"},\"sha\":\"c7697fe03fb228de948824f4d1ab3992df6c2a70\"},{\"commit\":{\"author\":{\"date\":\"2026-12-28T01:29:51Z\",\"email\":\"christian.paar@icloud.com\",\"name\":\"Christian Paar\"},\"committer\":{\"date\":\"2026-12-28T01:29:51Z\",\"email\":\"christian.paar@icloud.com\",\"name\":\"Christian Paar\"},\"message\":\"Add producer for order events\\n\\nCo-Authored-By: Claude Opus 5.6 \\u003cnoreply@anthropic.com\\u003e\"},\"sha\":\"6802ac27d4229ee093982fd6a71a6a8fc08aef9f\"},{\"commit\":{\"author\":{\"date\":\"2026-12-28T01:29:51Z\",\"email\":\"christian.paar@icloud.com\",\"name\":\"Christian Paar\"},\"committer\":{\"date\":\"2026-12-28T01:29:51Z\",\"email\":\"christian.paar@icloud.com\",\"name\":\"Christian Paar\"},\"message\":\"Add order schema and message validation\\n\\nCo-Authored-By: Claude Opus 5.6 \\u003cnoreply@anthropic.com\\u003e\"},\"sha\":\"fa60fc7a03e2d0e7559529eb59639149b52bc07d\"}]",
+          "isError": false
+        }
+      ],
+      "rejections": [],
+      "report": {
+        "cause": "slow_processing",
+        "confidence": "medium",
+        "affected": "Consumer group order-writer on topic orders (partitions 0, 1, 2); the consumer itself is running.",
+        "since": "2026-12-28T02:56:30Z",
+        "explanation": "Producer throughput on the orders topic stayed flat at about 19.27 msgs/s across the window, so no traffic surge. The consumer group's consumption rate dropped from about 19.27/s to 10.64/s, and per-partition lag jumped from single digits to 150-176 in the last minute. The consumer's own logs show the cause: until about 02:56:31 each 15 s batch stored about 290 orders with avgEnrichMs around 2. From about 02:56:46 onward the batches store only about 37 orders with avgEnrichMs 400, while avgStoreMs stays at 1-2 ms. So the per-message enrichment step became about 200 times slower, and the database write path is fast. The consumer process did not restart: its group membership and log output are continuous. Postgres logged a checkpoint at 02:55:41 that took 16 s, but the store latency stayed low afterwards, so it does not explain the enrichment slowdown. The enrichment step's dependency is not visible in the data, so this is inferred from the consumer's own timing rather than a confirmed external failure. No commit in the repository explains the change; the latest commits are from 01:29 and predate the slowdown.",
+        "evidence": [
+          {
+            "resultId": "R9",
+            "supportsCause": false,
+            "statement": "Producer rate on topic orders is flat at about 19.27 msgs/s through the window, so incoming traffic did not grow.",
+            "number": 19.272727272727273
+          },
+          {
+            "resultId": "R11",
+            "supportsCause": true,
+            "statement": "The order-writer consumption rate fell from about 19.27/s to 10.64/s at the latest sample.",
+            "number": 10.636363636363637
+          },
+          {
+            "resultId": "R6",
+            "supportsCause": true,
+            "statement": "Lag on orders partition 0 rose from 5 to 152 in the final minute.",
+            "number": 152
+          },
+          {
+            "resultId": "R14",
+            "supportsCause": true,
+            "statement": "Consumer batch logs show avgEnrichMs at 400 with only 37 orders stored per 15 s, against about 290 orders per batch with avgEnrichMs 2 earlier.",
+            "quote": "orders stored"
+          },
+          {
+            "resultId": "R14",
+            "supportsCause": false,
+            "statement": "avgStoreMs stays at 1-2 ms in the same batches, so the database write path is not the slow part.",
+            "quote": "orders stored"
+          },
+          {
+            "resultId": "R13",
+            "supportsCause": false,
+            "statement": "Postgres logged a 16 s checkpoint at 02:55:41, but it is before the slowdown and the store timings stayed low afterwards.",
+            "quote": "checkpoint complete"
+          }
+        ],
+        "rejected": [
+          {
+            "hypothesis": "traffic_increase",
+            "reason": "Producer rate on orders stayed flat at about 19.27 msgs/s, so incoming volume did not grow."
+          },
+          {
+            "hypothesis": "consumer_down",
+            "reason": "Consumer logs continue every 15 s with orders being stored, and the group still has 1 member."
+          },
+          {
+            "hypothesis": "db_unavailable / db_pool_exhausted",
+            "reason": "avgStoreMs stayed at 1-2 ms, and the consumer kept writing rows, so the database was not blocking work."
+          },
+          {
+            "hypothesis": "poison_message",
+            "reason": "The slowdown is uniform across batches with steady counts, not a stuck partition or repeated failing message; no error lines were found in the consumer logs."
+          },
+          {
+            "hypothesis": "breaking_change",
+            "reason": "The latest repository commits are from 01:29, well before the 02:56 slowdown, so no recent code change lines up with it."
+          }
+        ],
+        "nextStep": "Check the enrichment step's dependency (an external call or lookup inside the consumer) for latency or errors starting around 02:56:30 UTC, and compare its response times with the avgEnrichMs of 400 ms seen in the consumer logs."
+      },
+      "checked": [
+        {
+          "resultId": "R9",
+          "supportsCause": false,
+          "statement": "Producer rate on topic orders is flat at about 19.27 msgs/s through the window, so incoming traffic did not grow.",
+          "number": 19.272727272727273,
+          "ok": true
+        },
+        {
+          "resultId": "R11",
+          "supportsCause": true,
+          "statement": "The order-writer consumption rate fell from about 19.27/s to 10.64/s at the latest sample.",
+          "number": 10.636363636363637,
+          "ok": true
+        },
+        {
+          "resultId": "R6",
+          "supportsCause": true,
+          "statement": "Lag on orders partition 0 rose from 5 to 152 in the final minute.",
+          "number": 152,
+          "ok": true
+        },
+        {
+          "resultId": "R14",
+          "supportsCause": true,
+          "statement": "Consumer batch logs show avgEnrichMs at 400 with only 37 orders stored per 15 s, against about 290 orders per batch with avgEnrichMs 2 earlier.",
+          "quote": "orders stored",
+          "ok": true
+        },
+        {
+          "resultId": "R14",
+          "supportsCause": false,
+          "statement": "avgStoreMs stays at 1-2 ms in the same batches, so the database write path is not the slow part.",
+          "quote": "orders stored",
+          "ok": true
+        },
+        {
+          "resultId": "R13",
+          "supportsCause": false,
+          "statement": "Postgres logged a 16 s checkpoint at 02:55:41, but it is before the slowdown and the store timings stayed low afterwards.",
+          "quote": "checkpoint complete",
+          "ok": true
+        }
+      ],
+      "seconds": 35.163,
+      "cause": "slow_processing",
+      "downgraded": false
+    },
+    "issue": {
+      "title": "[triage] Consumer lag high: slow_processing",
+      "body": "## Assessment\n\n**Most likely cause: `slow_processing`** (confidence: medium)\n\nProducer throughput on the orders topic stayed flat at about 19.27 msgs/s across the window, so no traffic surge. The consumer group's consumption rate dropped from about 19.27/s to 10.64/s, and per-partition lag jumped from single digits to 150-176 in the last minute. The consumer's own logs show the cause: until about 02:56:31 each 15 s batch stored about 290 orders with avgEnrichMs around 2. From about 02:56:46 onward the batches store only about 37 orders with avgEnrichMs 400, while avgStoreMs stays at 1-2 ms. So the per-message enrichment step became about 200 times slower, and the database write path is fast. The consumer process did not restart: its group membership and log output are continuous. Postgres logged a checkpoint at 02:55:41 that took 16 s, but the store latency stayed low afterwards, so it does not explain the enrichment slowdown. The enrichment step's dependency is not visible in the data, so this is inferred from the consumer's own timing rather than a confirmed external failure. No commit in the repository explains the change; the latest commits are from 01:29 and predate the slowdown.\n\n_Only the items under Evidence were compared with the query results. All other text is the agent's own wording._\n\n## What is affected\n\n- Alert: Consumer lag high\n- Firing since: 2026-12-28T02:57:20Z\n- Affected: Consumer group order-writer on topic orders (partitions 0, 1, 2); the consumer itself is running.\n- Problem began, according to the agent: 2026-12-28T02:56:30Z\n\n## Evidence\n\n**Producer rate on topic orders is flat at about 19.27 msgs/s through the window, so incoming traffic did not grow.** (context)\n\n```\nquery_prometheus: sum by (topic) (rate(kafka_topic_partition_current_offset{topic=\"orders\"}[1m]))\nvalue: 19.272727272727273\n```\n\nQueried at 2026-12-28T02:57:41.470Z · [Open in Grafana](http://localhost:3101/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum+by+%28topic%29+%28rate%28kafka_topic_partition_current_offset%7Btopic%3D%5C%22orders%5C%22%7D%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798425740000%22%2C%22to%22%3A%221798426661470%22%7D%7D%7D)\n\n**The order-writer consumption rate fell from about 19.27/s to 10.64/s at the latest sample.**\n\n```\nquery_prometheus: sum by (consumergroup) (rate(kafka_consumergroup_current_offset{consumergroup=\"order-writer\"}[1m]))\nvalue: 10.636363636363637\n```\n\nQueried at 2026-12-28T02:57:44.150Z · [Open in Grafana](http://localhost:3101/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum+by+%28consumergroup%29+%28rate%28kafka_consumergroup_current_offset%7Bconsumergroup%3D%5C%22order-writer%5C%22%7D%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798425740000%22%2C%22to%22%3A%221798426664150%22%7D%7D%7D)\n\n**Lag on orders partition 0 rose from 5 to 152 in the final minute.**\n\n```\nquery_prometheus: kafka_consumergroup_lag{consumergroup=\"order-writer\"}\nvalue: 152\n```\n\nQueried at 2026-12-28T02:57:38.008Z · [Open in Grafana](http://localhost:3101/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22kafka_consumergroup_lag%7Bconsumergroup%3D%5C%22order-writer%5C%22%7D%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798425740000%22%2C%22to%22%3A%221798426658008%22%7D%7D%7D)\n\n**Consumer batch logs show avgEnrichMs at 400 with only 37 orders stored per 15 s, against about 290 orders per batch with avgEnrichMs 2 earlier.**\n\n```\nquery_loki_logs: {service_name=\"consumer\"}\norders stored\n```\n\nQueried at 2026-12-28T02:57:49.171Z · [Open in Grafana](http://localhost:3101/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22%7Bservice_name%3D%5C%22consumer%5C%22%7D%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798425740000%22%2C%22to%22%3A%221798426669171%22%7D%7D%7D)\n\n**avgStoreMs stays at 1-2 ms in the same batches, so the database write path is not the slow part.** (context)\n\n```\nquery_loki_logs: {service_name=\"consumer\"}\norders stored\n```\n\nQueried at 2026-12-28T02:57:49.171Z · [Open in Grafana](http://localhost:3101/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22%7Bservice_name%3D%5C%22consumer%5C%22%7D%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798425740000%22%2C%22to%22%3A%221798426669171%22%7D%7D%7D)\n\n**Postgres logged a 16 s checkpoint at 02:55:41, but it is before the slowdown and the store timings stayed low afterwards.** (context)\n\n```\nquery_loki_logs: {service_name=\"postgres\"}\ncheckpoint complete\n```\n\nQueried at 2026-12-28T02:57:46.659Z · [Open in Grafana](http://localhost:3101/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22%7Bservice_name%3D%5C%22postgres%5C%22%7D%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798425740000%22%2C%22to%22%3A%221798426666659%22%7D%7D%7D)\n\n## Rejected hypotheses\n\n- **traffic\\_increase**: Producer rate on orders stayed flat at about 19.27 msgs/s, so incoming volume did not grow.\n- **consumer\\_down**: Consumer logs continue every 15 s with orders being stored, and the group still has 1 member.\n- **db\\_unavailable / db\\_pool\\_exhausted**: avgStoreMs stayed at 1-2 ms, and the consumer kept writing rows, so the database was not blocking work.\n- **poison\\_message**: The slowdown is uniform across batches with steady counts, not a stuck partition or repeated failing message; no error lines were found in the consumer logs.\n- **breaking\\_change**: The latest repository commits are from 01:29, well before the 02:56 slowdown, so no recent code change lines up with it.\n\n## Suggested next step\n\nCheck the enrichment step's dependency (an external call or lookup inside the consumer) for latency or errors starting around 02:56:30 UTC, and compare its response times with the avgEnrichMs of 400 ms seen in the consumer logs.\n\n---\n\n_Filed by probable-cause, an automated read-only triage agent. Check before acting. Run `20261228025730-5d7a9063`, claude-haiku-5-5, 9 steps, 17 tool calls, 35 s, $0.0071._"
+    }
+  },
+  "reason": "slow_processing"
+}

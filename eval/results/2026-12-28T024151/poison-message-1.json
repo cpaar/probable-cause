@@ -1,0 +1,344 @@
+{
+  "scenario": "poison-message",
+  "attempt": 1,
+  "expected": "poison_message",
+  "verdict": "correct",
+  "requeries": [
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed"
+  ],
+  "alert": "Order error rate high",
+  "alertAfterSeconds": 53,
+  "run": {
+    "id": "20261228024853-872f96dc",
+    "receivedAt": "2026-12-28T02:48:53.350Z",
+    "alerts": [
+      {
+        "status": "firing",
+        "labels": {
+          "alertname": "Order error rate high",
+          "grafana_folder": "Pipeline",
+          "pipeline": "orders",
+          "severity": "warning"
+        },
+        "annotations": {
+          "description": "More than 5 % of processing attempts failed over the last minute.",
+          "summary": "A high share of attempts to process an order fails."
+        },
+        "startsAt": "2026-12-28T02:48:40Z",
+        "values": {
+          "A": 0.14776253028493103,
+          "C": 1
+        },
+        "fingerprint": "ae12c9fa2f83ff30",
+        "generatorURL": "http://localhost:3100/alerting/grafana/error-rate/view?orgId=1"
+      }
+    ],
+    "outcome": {
+      "stop": "reported",
+      "model": "claude-haiku-5-5",
+      "steps": 8,
+      "usd": 0.0063277,
+      "tokens": {
+        "input": 18,
+        "cacheRead": 90765,
+        "cacheWrite": 21162,
+        "output": 5546
+      },
+      "tools": [
+        {
+          "id": "R1",
+          "tool": "list_prometheus_metric_names",
+          "args": {
+            "regex": ".*order.*|.*process.*|.*error.*",
+            "limit": 50,
+            "startRfc3339": "now-3h"
+          },
+          "at": "2026-12-28T02:48:56.129Z",
+          "text": "[\"order_stage_duration_seconds_bucket\",\"order_stage_duration_seconds_count\",\"order_stage_duration_seconds_sum\",\"orders_failed_total\",\"orders_newest_stored_timestamp_seconds\",\"orders_processed_total\",\"orders_produced_total\",\"process_cpu_seconds_total\",\"process_cpu_system_seconds_total\",\"process_cpu_user_seconds_total\",\"process_heap_bytes\",\"process_max_fds\",\"process_network_receive_bytes_total\",\"process_network_transmit_bytes_total\",\"process_open_fds\",\"process_resident_memory_bytes\",\"process_start_time_seconds\",\"process_virtual_memory_bytes\",\"process_virtual_memory_max_bytes\"]",
+          "isError": false
+        },
+        {
+          "id": "R2",
+          "tool": "alerting_rules_read",
+          "args": {
+            "operation": "list",
+            "search_rule_name": "Order error rate",
+            "rule_limit": 10
+          },
+          "at": "2026-12-28T02:48:56.129Z",
+          "text": "{\"rules\":[{\"uid\":\"error-rate\",\"title\":\"Order error rate high\",\"state\":\"firing\",\"health\":\"ok\",\"folder_uid\":\"bg8lhftg5k5xce\",\"rule_group\":\"pipeline\",\"for\":\"20s\",\"last_evaluation\":\"2026-12-28T02:48:50Z\",\"labels\":{\"pipeline\":\"orders\",\"severity\":\"warning\"},\"annotations\":{\"description\":\"More than 5 % of processing attempts failed over the last minute.\",\"summary\":\"A high share of attempts to process an order fails.\"}}],\"truncated\":false}",
+          "isError": false
+        },
+        {
+          "id": "R3",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_failed_total[1m])) / sum(rate(orders_processed_total[1m]) + rate(orders_failed_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-30m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:48:59.100Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_series\",\"summary\":\"Every metric in the query has series in this range; label matchers, comparisons or vector matching removed them all.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check label values with list_prometheus_label_values, or run each part of the query alone.\"],\"debug\":{\"timeRange\":\"2026-12-28T02:18:59Z to 2026-12-28T02:48:59Z\"}},\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_failed_total%5B1m%5D%29%29+%2F+sum%28rate%28orders_processed_total%5B1m%5D%29+%2B+rate%28orders_failed_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-30m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R4",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_produced_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-30m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:48:59.101Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798425780,\"19.272727272727273\"],[1798425840,\"19.272727272727273\"],[1798425900,\"19.363636363636363\"],[1798425960,\"19.363636363636363\"],[1798426020,\"19.36222820158534\"],[1798426080,\"19.363636363636363\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_produced_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-30m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R5",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (stage) (rate(order_stage_duration_seconds_sum[1m])) / sum by (stage) (rate(order_stage_duration_seconds_count[1m]))",
+            "queryType": "range",
+            "startTime": "now-30m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:48:59.101Z",
+          "text": "{\"data\":[{\"metric\":{\"stage\":\"enrich\"},\"values\":[[1798425780,\"0.002273985767559975\"],[1798425840,\"0.00225523087793455\"],[1798425900,\"0.0022850496507037985\"],[1798425960,\"0.002280224444131322\"],[1798426020,\"0.002271591307980524\"],[1798426080,\"0.0022666265117370138\"]]},{\"metric\":{\"stage\":\"store\"},\"values\":[[1798425780,\"0.000773134675130011\"],[1798425840,\"0.000604564308920174\"],[1798425900,\"0.0006118152413148014\"],[1798425960,\"0.0006119944835676887\"],[1798426020,\"0.000639885940844826\"],[1798426080,\"0.0006495257079808172\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_sum%5B1m%5D%29%29+%2F+sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_count%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-30m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R6",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_failed_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-15m",
+            "endTime": "now",
+            "stepSeconds": 30
+          },
+          "at": "2026-12-28T02:49:01.723Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798426110,\"1.855804\"],[1798426140,\"3.8727272727272726\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_failed_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2230s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-15m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R7",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_processed_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-15m",
+            "endTime": "now",
+            "stepSeconds": 30
+          },
+          "at": "2026-12-28T02:49:01.724Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798425750,\"8.298126333333332\"],[1798425780,\"18.023008424242423\"],[1798425810,\"19.272727272727273\"],[1798425840,\"19.363636363636363\"],[1798425870,\"19.363636363636363\"],[1798425900,\"19.363636363636363\"],[1798425930,\"19.363636363636363\"],[1798425960,\"19.363636363636363\"],[1798425990,\"19.363636363636363\"],[1798426020,\"19.363636363636363\"],[1798426050,\"19.363636363636363\"],[1798426080,\"19.363636363636363\"],[1798426110,\"15.727272727272727\"],[1798426140,\"12.545454545454545\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_processed_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2230s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-15m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R8",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{pipeline=\"orders\"} |~ \"(?i)error|fail|exception\"",
+            "startRfc3339": "now-15m",
+            "limit": 20
+          },
+          "at": "2026-12-28T02:49:01.724Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_streams\",\"summary\":\"The stream selector matches no logs in this range.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check labels with list_loki_label_names and list_loki_label_values.\"],\"debug\":{\"timeRange\":\"2026-12-28T02:34:01Z to 2026-12-28T02:49:01Z\"}},\"metadata\":{\"linesReturned\":0,\"maxLinesAllowed\":20,\"resultsTruncated\":false,\"totalLinesScanned\":0,\"startTime\":\"now-15m\",\"endTime\":\"2026-12-28T02:49:01Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R9",
+          "tool": "list_loki_label_names",
+          "args": {
+            "startRfc3339": "now-30m"
+          },
+          "at": "2026-12-28T02:49:05.376Z",
+          "text": "[\"service\",\"service_name\"]",
+          "isError": false
+        },
+        {
+          "id": "R10",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (stage, reason) (rate(orders_failed_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-15m",
+            "endTime": "now",
+            "stepSeconds": 30
+          },
+          "at": "2026-12-28T02:49:05.376Z",
+          "text": "{\"data\":[{\"metric\":{\"stage\":\"parse\"},\"values\":[[1798426110,\"1.855804\"],[1798426140,\"3.8727272727272726\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28stage%2C+reason%29+%28rate%28orders_failed_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2230s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-15m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R11",
+          "tool": "list_loki_label_values",
+          "args": {
+            "labelName": "service_name",
+            "startRfc3339": "now-30m"
+          },
+          "at": "2026-12-28T02:49:07.818Z",
+          "text": "[\"consumer\",\"kafka\",\"postgres\",\"producer\"]",
+          "isError": false
+        },
+        {
+          "id": "R12",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_produced_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-3h",
+            "endTime": "now",
+            "stepSeconds": 600
+          },
+          "at": "2026-12-28T02:49:07.818Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_series\",\"summary\":\"Every metric in the query has series in this range; label matchers, comparisons or vector matching removed them all.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check label values with list_prometheus_label_values, or run each part of the query alone.\"],\"debug\":{\"timeRange\":\"2026-12-27T23:49:07Z to 2026-12-28T02:49:07Z\"}},\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_produced_total%5B1m%5D%29%29%22%2C%22interval%22%3A%22600s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-3h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R13",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{service_name=\"consumer\"} |~ \"(?i)parse|error|fail\"",
+            "startRfc3339": "now-20m",
+            "limit": 20
+          },
+          "at": "2026-12-28T02:49:09.921Z",
+          "text": "{\"data\":[{\"timestamp\":\"1798426148993944756\",\"line\":\"    '    at parseOrder (file:///app/src/order.ts:16:11)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426148993942297\",\"line\":\"  message: 'Consumer encountered error while processing message. Error details: Error: invalid order: \\\"amountCents\\\" must be an integer: Error: invalid order: \\\"amountCents\\\" must be an integer\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426148993747297\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:49:08.993Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"order failed\\\",\\\"partition\\\":1,\\\"offset\\\":\\\"2459\\\",\\\"stage\\\":\\\"parse\\\",\\\"error\\\":\\\"invalid order: \\\\\\\"amountCents\\\\\\\" must be an integer\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426148743661380\",\"line\":\"    '    at parseOrder (file:///app/src/order.ts:16:11)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426148743658797\",\"line\":\"  message: 'Consumer encountered error while processing message. Error details: Error: invalid order: \\\"amountCents\\\" must be an integer: Error: invalid order: \\\"amountCents\\\" must be an integer\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426148743411422\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:49:08.743Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"order failed\\\",\\\"partition\\\":1,\\\"offset\\\":\\\"2459\\\",\\\"stage\\\":\\\"parse\\\",\\\"error\\\":\\\"invalid order: \\\\\\\"amountCents\\\\\\\" must be an integer\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426148479976214\",\"line\":\"    '    at parseOrder (file:///app/src/order.ts:16:11)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426148479974672\",\"line\":\"  message: 'Consumer encountered error while processing message. Error details: Error: invalid order: \\\"amountCents\\\" must be an integer: Error: invalid order: \\\"amountCents\\\" must be an integer\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426148479909714\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:49:08.479Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"order failed\\\",\\\"partition\\\":1,\\\"offset\\\":\\\"2459\\\",\\\"stage\\\":\\\"parse\\\",\\\"error\\\":\\\"invalid order: \\\\\\\"amountCents\\\\\\\" must be an integer\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426148216675005\",\"line\":\"    '    at parseOrder (file:///app/src/order.ts:16:11)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426148216673089\",\"line\":\"  message: 'Consumer encountered error while processing message. Error details: Error: invalid order: \\\"amountCents\\\" must be an integer: Error: invalid order: \\\"amountCents\\\" must be an integer\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426148216480880\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:49:08.216Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"order failed\\\",\\\"partition\\\":1,\\\"offset\\\":\\\"2459\\\",\\\"stage\\\":\\\"parse\\\",\\\"error\\\":\\\"invalid order: \\\\\\\"amountCents\\\\\\\" must be an integer\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426147966646838\",\"line\":\"    '    at parseOrder (file:///app/src/order.ts:16:11)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426147966645422\",\"line\":\"  message: 'Consumer encountered error while processing message. Error details: Error: invalid order: \\\"amountCents\\\" must be an integer: Error: invalid order: \\\"amountCents\\\" must be an integer\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426147966519088\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:49:07.966Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"order failed\\\",\\\"partition\\\":1,\\\"offset\\\":\\\"2459\\\",\\\"stage\\\":\\\"parse\\\",\\\"error\\\":\\\"invalid order: \\\\\\\"amountCents\\\\\\\" must be an integer\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426147713701172\",\"line\":\"    '    at parseOrder (file:///app/src/order.ts:16:11)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426147713697797\",\"line\":\"  message: 'Consumer encountered error while processing message. Error details: Error: invalid order: \\\"amountCents\\\" must be an integer: Error: invalid order: \\\"amountCents\\\" must be an integer\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426147713191922\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:49:07.712Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"order failed\\\",\\\"partition\\\":1,\\\"offset\\\":\\\"2459\\\",\\\"stage\\\":\\\"parse\\\",\\\"error\\\":\\\"invalid order: \\\\\\\"amountCents\\\\\\\" must be an integer\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798426147451919421\",\"line\":\"    '    at parseOrder (file:///app/src/order.ts:16:11)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798426147451905421\",\"line\":\"  message: 'Consumer encountered error while processing message. Error details: Error: invalid order: \\\"amountCents\\\" must be an integer: Error: invalid order: \\\"amountCents\\\" must be an integer\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}}],\"metadata\":{\"linesReturned\":20,\"maxLinesAllowed\":20,\"resultsTruncated\":true,\"totalLinesScanned\":1655,\"startTime\":\"now-20m\",\"endTime\":\"2026-12-28T02:49:09Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R14",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{service_name=\"producer\"}",
+            "startRfc3339": "now-20m",
+            "limit": 10
+          },
+          "at": "2026-12-28T02:49:09.921Z",
+          "text": "{\"data\":[{\"timestamp\":\"1798426143298928461\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:49:03.298Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders produced\\\",\\\"count\\\":295,\\\"seconds\\\":15}\",\"labels\":{\"service\":\"producer\",\"service_name\":\"producer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426128045112968\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:48:48.044Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders produced\\\",\\\"count\\\":295,\\\"seconds\\\":15}\",\"labels\":{\"service\":\"producer\",\"service_name\":\"producer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426112811799669\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:48:32.811Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders produced\\\",\\\"count\\\":295,\\\"seconds\\\":15}\",\"labels\":{\"service\":\"producer\",\"service_name\":\"producer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426097555478885\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:48:17.555Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders produced\\\",\\\"count\\\":295,\\\"seconds\\\":15}\",\"labels\":{\"service\":\"producer\",\"service_name\":\"producer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426082306945836\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:48:02.306Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders produced\\\",\\\"count\\\":290,\\\"seconds\\\":15}\",\"labels\":{\"service\":\"producer\",\"service_name\":\"producer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426067304449635\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:47:47.304Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders produced\\\",\\\"count\\\":290,\\\"seconds\\\":15}\",\"labels\":{\"service\":\"producer\",\"service_name\":\"producer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426052296469002\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:47:32.296Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders produced\\\",\\\"count\\\":290,\\\"seconds\\\":15}\",\"labels\":{\"service\":\"producer\",\"service_name\":\"producer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426037286293635\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:47:17.286Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders produced\\\",\\\"count\\\":295,\\\"seconds\\\":15}\",\"labels\":{\"service\":\"producer\",\"service_name\":\"producer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426022038222877\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:47:02.038Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders produced\\\",\\\"count\\\":295,\\\"seconds\\\":15}\",\"labels\":{\"service\":\"producer\",\"service_name\":\"producer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798426006791235343\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T02:46:46.791Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders produced\\\",\\\"count\\\":295,\\\"seconds\\\":15}\",\"labels\":{\"service\":\"producer\",\"service_name\":\"producer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}}],\"metadata\":{\"linesReturned\":10,\"maxLinesAllowed\":10,\"resultsTruncated\":true,\"totalLinesScanned\":47,\"startTime\":\"now-20m\",\"endTime\":\"2026-12-28T02:49:09Z\"}}",
+          "isError": false
+        }
+      ],
+      "rejections": [
+        "✖ Too big: expected string to have <=60 characters\n  → at since"
+      ],
+      "report": {
+        "cause": "poison_message",
+        "confidence": "high",
+        "affected": "Orders consumer, partition 1 (stuck at offset 2459), parse stage of the orders pipeline",
+        "since": "2026-12-28T02:48:30Z",
+        "explanation": "The orders_failed_total rate is entirely in the parse stage (R10), and the failure rate rises from 1.855804 to 3.8727272727272726 while the producer keeps a steady ~295 orders per 15 s (R14), so the rise is not caused by more incoming traffic. The consumer logs show the same message (partition 1, offset 2459) failing repeatedly with a validation error (\"must be an integer\" for amountCents) (R13). A single invalid message is being retried and blocking its partition, which lowers processed throughput (orders_processed_total falls from 19.36 to 12.55, R7) and drives the error ratio above 5 %. Stage latencies are flat (R5), so this is not slow processing or a dependency problem. Whether a producer or schema change created the bad record was not checked.",
+        "evidence": [
+          {
+            "resultId": "R10",
+            "supportsCause": true,
+            "statement": "All orders_failed_total rate is in the parse stage, with a value of 3.8727272727272726 at the latest sample.",
+            "number": 3.8727272727272726
+          },
+          {
+            "resultId": "R13",
+            "supportsCause": true,
+            "statement": "The consumer repeatedly logs the same failing message at partition 1, offset 2459, with a validation error about amountCents.",
+            "quote": "must be an integer"
+          },
+          {
+            "resultId": "R14",
+            "supportsCause": false,
+            "statement": "The producer keeps producing a steady count of about 295 orders per 15 seconds, so incoming volume did not spike.",
+            "quote": "orders produced"
+          },
+          {
+            "resultId": "R7",
+            "supportsCause": true,
+            "statement": "Processed order rate fell from a steady 19.363636363636363 to 12.545454545454545 as the partition is blocked.",
+            "number": 12.545454545454545
+          },
+          {
+            "resultId": "R5",
+            "supportsCause": false,
+            "statement": "Stage latencies stay flat (enrich about 0.00227 s, store about 0.00065 s), so slow processing is not the cause.",
+            "number": 0.0006495257079808172
+          }
+        ],
+        "rejected": [
+          {
+            "hypothesis": "traffic_increase",
+            "reason": "The producer rate is steady at about 295 orders per 15 s, and the failures come from a single offset being retried, not from growing volume."
+          },
+          {
+            "hypothesis": "slow_processing",
+            "reason": "Stage duration averages are flat, and the failures are validation errors in the parse stage, not timeouts."
+          },
+          {
+            "hypothesis": "db_pool_exhausted / db_unavailable",
+            "reason": "Failures are in the parse stage, which does not touch the database; the logged error is a validation error, not a connection error."
+          },
+          {
+            "hypothesis": "consumer_down / broker_unavailable",
+            "reason": "The consumer is still logging and processing other messages, and the producer is still producing, so neither the consumer nor the broker is down."
+          },
+          {
+            "hypothesis": "breaking_change",
+            "reason": "No commit or deploy was checked, so this is not ruled out. Still, the failures are tied to one offset, which fits a poison message better than a code change that would hit all orders."
+          }
+        ],
+        "nextStep": "Inspect the message at partition 1, offset 2459 in the orders topic and check whether its amountCents is a non-integer (for example a decimal). Decide whether to fix or skip it (dead-letter it), and check whether the producer is emitting such values."
+      },
+      "checked": [
+        {
+          "resultId": "R10",
+          "supportsCause": true,
+          "statement": "All orders_failed_total rate is in the parse stage, with a value of 3.8727272727272726 at the latest sample.",
+          "number": 3.8727272727272726,
+          "ok": true
+        },
+        {
+          "resultId": "R13",
+          "supportsCause": true,
+          "statement": "The consumer repeatedly logs the same failing message at partition 1, offset 2459, with a validation error about amountCents.",
+          "quote": "must be an integer",
+          "ok": true
+        },
+        {
+          "resultId": "R14",
+          "supportsCause": false,
+          "statement": "The producer keeps producing a steady count of about 295 orders per 15 seconds, so incoming volume did not spike.",
+          "quote": "orders produced",
+          "ok": true
+        },
+        {
+          "resultId": "R7",
+          "supportsCause": true,
+          "statement": "Processed order rate fell from a steady 19.363636363636363 to 12.545454545454545 as the partition is blocked.",
+          "number": 12.545454545454545,
+          "ok": true
+        },
+        {
+          "resultId": "R5",
+          "supportsCause": false,
+          "statement": "Stage latencies stay flat (enrich about 0.00227 s, store about 0.00065 s), so slow processing is not the cause.",
+          "number": 0.0006495257079808172,
+          "ok": true
+        }
+      ],
+      "seconds": 29.899,
+      "cause": "poison_message",
+      "downgraded": false
+    },
+    "issue": {
+      "title": "[triage] Order error rate high: poison_message",
+      "body": "## Assessment\n\n**Most likely cause: `poison_message`** (confidence: high)\n\nThe orders\\_failed\\_total rate is entirely in the parse stage (R10), and the failure rate rises from 1.855804 to 3.8727272727272726 while the producer keeps a steady \\~295 orders per 15 s (R14), so the rise is not caused by more incoming traffic. The consumer logs show the same message (partition 1, offset 2459) failing repeatedly with a validation error (\"must be an integer\" for amountCents) (R13). A single invalid message is being retried and blocking its partition, which lowers processed throughput (orders\\_processed\\_total falls from 19.36 to 12.55, R7) and drives the error ratio above 5 %. Stage latencies are flat (R5), so this is not slow processing or a dependency problem. Whether a producer or schema change created the bad record was not checked.\n\n_Only the items under Evidence were compared with the query results. All other text is the agent's own wording._\n\n## What is affected\n\n- Alert: Order error rate high\n- Firing since: 2026-12-28T02:48:40Z\n- Affected: Orders consumer, partition 1 (stuck at offset 2459), parse stage of the orders pipeline\n- Problem began, according to the agent: 2026-12-28T02:48:30Z\n\n## Evidence\n\n**All orders\\_failed\\_total rate is in the parse stage, with a value of 3.8727272727272726 at the latest sample.**\n\n```\nquery_prometheus: sum by (stage, reason) (rate(orders_failed_total[1m]))\nvalue: 3.8727272727272726\n```\n\nQueried at 2026-12-28T02:49:05.376Z · [Open in Grafana](http://localhost:3100/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum+by+%28stage%2C+reason%29+%28rate%28orders_failed_total%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798425220000%22%2C%22to%22%3A%221798426145376%22%7D%7D%7D)\n\n**The consumer repeatedly logs the same failing message at partition 1, offset 2459, with a validation error about amountCents.**\n\n```\nquery_loki_logs: {service_name=\"consumer\"} |~ \"(?i)parse|error|fail\"\nmust be an integer\n```\n\nQueried at 2026-12-28T02:49:09.921Z · [Open in Grafana](http://localhost:3100/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22%7Bservice_name%3D%5C%22consumer%5C%22%7D+%7C%7E+%5C%22%28%3Fi%29parse%7Cerror%7Cfail%5C%22%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798425220000%22%2C%22to%22%3A%221798426149921%22%7D%7D%7D)\n\n**The producer keeps producing a steady count of about 295 orders per 15 seconds, so incoming volume did not spike.** (context)\n\n```\nquery_loki_logs: {service_name=\"producer\"}\norders produced\n```\n\nQueried at 2026-12-28T02:49:09.921Z · [Open in Grafana](http://localhost:3100/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22loki%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22%7Bservice_name%3D%5C%22producer%5C%22%7D%22%2C%22datasource%22%3A%7B%22type%22%3A%22loki%22%2C%22uid%22%3A%22loki%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798425220000%22%2C%22to%22%3A%221798426149921%22%7D%7D%7D)\n\n**Processed order rate fell from a steady 19.363636363636363 to 12.545454545454545 as the partition is blocked.**\n\n```\nquery_prometheus: sum(rate(orders_processed_total[1m]))\nvalue: 12.545454545454545\n```\n\nQueried at 2026-12-28T02:49:01.724Z · [Open in Grafana](http://localhost:3100/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum%28rate%28orders_processed_total%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798425220000%22%2C%22to%22%3A%221798426141724%22%7D%7D%7D)\n\n**Stage latencies stay flat (enrich about 0.00227 s, store about 0.00065 s), so slow processing is not the cause.** (context)\n\n```\nquery_prometheus: sum by (stage) (rate(order_stage_duration_seconds_sum[1m])) / sum by (stage) (rate(order_stage_duration_seconds_count[1m]))\nvalue: 0.0006495257079808172\n```\n\nQueried at 2026-12-28T02:48:59.101Z · [Open in Grafana](http://localhost:3100/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_sum%5B1m%5D%29%29+%2F+sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_count%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798425220000%22%2C%22to%22%3A%221798426139101%22%7D%7D%7D)\n\n## Rejected hypotheses\n\n- **traffic\\_increase**: The producer rate is steady at about 295 orders per 15 s, and the failures come from a single offset being retried, not from growing volume.\n- **slow\\_processing**: Stage duration averages are flat, and the failures are validation errors in the parse stage, not timeouts.\n- **db\\_pool\\_exhausted / db\\_unavailable**: Failures are in the parse stage, which does not touch the database; the logged error is a validation error, not a connection error.\n- **consumer\\_down / broker\\_unavailable**: The consumer is still logging and processing other messages, and the producer is still producing, so neither the consumer nor the broker is down.\n- **breaking\\_change**: No commit or deploy was checked, so this is not ruled out. Still, the failures are tied to one offset, which fits a poison message better than a code change that would hit all orders.\n\n## Suggested next step\n\nInspect the message at partition 1, offset 2459 in the orders topic and check whether its amountCents is a non-integer (for example a decimal). Decide whether to fix or skip it (dead-letter it), and check whether the producer is emitting such values.\n\n---\n\n_Filed by probable-cause, an automated read-only triage agent. Check before acting. Run `20261228024853-872f96dc`, claude-haiku-5-5, 8 steps, 14 tool calls, 30 s, $0.0063._"
+    }
+  },
+  "reason": "poison_message"
+}
