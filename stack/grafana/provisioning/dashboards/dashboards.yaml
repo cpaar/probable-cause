@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: probable-cause
+    folder: Agent
+    type: file
+    options: { path: /etc/grafana/dashboards }

@@ -5,17 +5,24 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "start": "node src/main.ts",
+    "start": "node --import ./src/telemetry.ts src/main.ts",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "eval": "node eval/run.ts"
+    "eval": "node --env-file=.env eval/run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",
     "@modelcontextprotocol/sdk": "1.32.3",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/sdk-node": "0.303.0",
     "zod": "^4.6.7"
   },
-  "devDependencies": { "@types/node": "^24.0.0", "typescript": "^7.1.2" }
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.1.2"
+  }
 }

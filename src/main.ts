@@ -4,6 +4,7 @@ import { investigate } from "./agent.ts";
 import { loadConfig } from "./config.ts";
 import { fileIssue, renderIssue } from "./issue.ts";
 import { connect } from "./mcp.ts";
+import { recordOutcome, spanned } from "./observe.ts";
 import { Store, type Outcome, type Run } from "./store.ts";
 import { Notification, verifySignature } from "./webhook.ts";
 
@@ -35,6 +36,7 @@ async function look(run: Run): Promise<Outcome> {
 async function handle(run: Run): Promise<void> {
   log("investigating", { run: run.id });
   const outcome = await look(run);
+  recordOutcome(outcome);
   run.outcome = outcome;
   store.save(run);
   const { stop, detail, cause, steps, seconds, usd } = outcome;
@@ -60,7 +62,7 @@ async function handle(run: Run): Promise<void> {
 // One investigation at a time: a storm of alerts queues up instead of multiplying cost.
 let queue = Promise.resolve();
 function enqueue(run: Run): void {
-  queue = queue.then(() => handle(run)).catch((err: unknown) => log("run failed", { run: run.id, error: String(err) }));
+  queue = queue.then(() => spanned("triage alert", { "triage.run_id": run.id }, () => handle(run))).catch((err: unknown) => log("run failed", { run: run.id, error: String(err) }));
 }
 
 createServer(async (req, res) => {

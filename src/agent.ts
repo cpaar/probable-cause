@@ -1,10 +1,12 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { SpanKind } from "@opentelemetry/api";
 import { betaTool } from "@anthropic-ai/sdk/helpers/beta/json-schema";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { z } from "zod";
 import type { Config } from "./config.ts";
 import { costUsd } from "./cost.ts";
 import { call } from "./mcp.ts";
+import { failed, spanned, tracer } from "./observe.ts";
 import { CAUSES, checkEvidence, Report, settle, type ToolRecord } from "./report.ts";
 import type { Outcome, Stop } from "./store.ts";
 import type { Alert } from "./webhook.ts";
@@ -46,11 +48,23 @@ export interface Systems {
   github: Client;
 }
 
-export async function investigate(config: Config, systems: Systems, alerts: Alert[]): Promise<Outcome> {
+export function investigate(config: Config, systems: Systems, alerts: Alert[]): Promise<Outcome> {
+  const attributes = { "gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": "triage", "gen_ai.request.model": config.TRIAGE_MODEL };
+  return spanned("invoke_agent triage", attributes, async (span) => {
+    const outcome = await loop(config, systems, alerts);
+    span.setAttributes({ "triage.stop": outcome.stop, "triage.cause": outcome.cause, "triage.cost_usd": outcome.usd });
+    if (outcome.stop === "error") failed(span, new Error(outcome.detail));
+    return outcome;
+  });
+}
+
+async function loop(config: Config, systems: Systems, alerts: Alert[]): Promise<Outcome> {
   const started = Date.now();
   const tokens = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
   const records: ToolRecord[] = [];
   const rejections: string[] = [];
+  // The model's turn starts when the last tool is done. The SDK sends the request itself.
+  const turn = { start: Date.now() };
   let steps = 0;
   let usd = 0;
 
@@ -66,8 +80,8 @@ export async function investigate(config: Config, systems: Systems, alerts: Aler
   const deadline = AbortSignal.timeout(config.MAX_RUN_SECONDS * 1000);
   try {
     const tools = [
-      ...(await offer(systems.grafana, GRAFANA_TOOLS, records)),
-      ...(await offer(systems.github, GITHUB_TOOLS, records, repoArgs(config))),
+      ...(await offer(systems.grafana, GRAFANA_TOOLS, records, turn)),
+      ...(await offer(systems.github, GITHUB_TOOLS, records, turn, repoArgs(config))),
       betaTool({
         name: REPORT_TOOL,
         description: "Submit the finished report. Ends the investigation.",
@@ -106,6 +120,20 @@ export async function investigate(config: Config, systems: Systems, alerts: Aler
       tokens.cacheRead += message.usage.cache_read_input_tokens ?? 0;
       tokens.cacheWrite += message.usage.cache_creation_input_tokens ?? 0;
       tokens.output += message.usage.output_tokens;
+      tracer.startSpan(`chat ${config.TRIAGE_MODEL}`, {
+        kind: SpanKind.CLIENT,
+        startTime: turn.start,
+        attributes: {
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "anthropic",
+          "gen_ai.request.model": config.TRIAGE_MODEL,
+          "gen_ai.response.finish_reasons": [message.stop_reason ?? "unknown"],
+          "gen_ai.usage.input_tokens":
+            message.usage.input_tokens + (message.usage.cache_read_input_tokens ?? 0) + (message.usage.cache_creation_input_tokens ?? 0),
+          "gen_ai.usage.output_tokens": message.usage.output_tokens,
+        },
+      }).end();
+      turn.start = Date.now();
 
       if (message.stop_reason !== "tool_use" && message.stop_reason !== "end_turn") {
         return finish("error", `model stopped with ${message.stop_reason}`);
@@ -143,6 +171,7 @@ async function offer(
   client: Client,
   allowed: string[],
   records: ToolRecord[],
+  turn: { start: number },
   fixed: Record<string, string> = {},
 ) {
   const { tools } = await client.listTools();
@@ -160,13 +189,18 @@ async function offer(
           const id = `R${records.length + 1}`;
           const record: ToolRecord = { id, tool: t.name, args, at: new Date().toISOString(), text: "", isError: true };
           records.push(record);
-          try {
-            const result = await call(client, t.name, args, context?.signal ?? undefined);
-            record.isError = result.isError;
-            record.text = result.text;
-          } catch (err) {
-            record.text = err instanceof Error ? err.message : String(err);
-          }
+          const attributes = { "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": t.name, "triage.result_id": id };
+          await spanned(`execute_tool ${t.name}`, attributes, async (span) => {
+            try {
+              const result = await call(client, t.name, args, context?.signal ?? undefined);
+              record.isError = result.isError;
+              record.text = result.text;
+            } catch (err) {
+              record.text = err instanceof Error ? err.message : String(err);
+            }
+            if (record.isError) failed(span, new Error(record.text));
+          });
+          turn.start = Date.now();
           if (record.text.length > MAX_RESULT_CHARS) {
             record.text = `${record.text.slice(0, MAX_RESULT_CHARS)}\n[cut off: numbers from a cut-off result cannot be cited, so narrow the query]`;
           }
