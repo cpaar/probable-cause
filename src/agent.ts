@@ -50,13 +50,14 @@ export async function investigate(config: Config, systems: Systems, alerts: Aler
   const started = Date.now();
   const tokens = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
   const records: ToolRecord[] = [];
+  const rejections: string[] = [];
   let steps = 0;
   let usd = 0;
 
   const finish = (stop: Stop, detail?: string, report?: Report): Outcome => {
     const checked = report ? checkEvidence(report.evidence, records) : [];
     return {
-      stop, detail, model: config.TRIAGE_MODEL, steps, usd, tokens, tools: records, report, checked,
+      stop, detail, model: config.TRIAGE_MODEL, steps, usd, tokens, tools: records, rejections, report, checked,
       seconds: (Date.now() - started) / 1000,
       ...(report ? settle(report, checked) : { cause: "unknown", downgraded: false }),
     };
@@ -73,7 +74,9 @@ export async function investigate(config: Config, systems: Systems, alerts: Aler
         inputSchema: z.toJSONSchema(Report) as { type: "object" },
         // Only reached when the loop below could not parse the input.
         run: (input) => {
-          throw new Error(`Report rejected: ${z.prettifyError(Report.safeParse(input).error!)}`);
+          const problem = z.prettifyError(Report.safeParse(input).error!);
+          rejections.push(problem);
+          throw new Error(`Report rejected: ${problem}`);
         },
       }),
     ];

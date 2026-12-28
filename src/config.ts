@@ -13,6 +13,7 @@ const Env = z.object({
   MAX_RUN_SECONDS: z.coerce.number().positive(),
   MAX_RUN_USD: z.coerce.number().positive(),
   MAX_DAY_USD: z.coerce.number().positive(),
+  FILE_ISSUES: z.stringbool(),
   DATA_DIR: z.string().default("/data"),
   GRAFANA_PUBLIC_URL: z.string().default("http://localhost:3000"),
   MCP_GRAFANA_URL: z.string().default("http://mcp-grafana:8000/mcp"),

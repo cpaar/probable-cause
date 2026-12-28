@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { investigate } from "./agent.ts";
 import { loadConfig } from "./config.ts";
-import { fileIssue } from "./issue.ts";
+import { fileIssue, renderIssue } from "./issue.ts";
 import { connect } from "./mcp.ts";
 import { Store, type Outcome, type Run } from "./store.ts";
 import { Notification, verifySignature } from "./webhook.ts";
@@ -20,7 +20,7 @@ async function look(run: Run): Promise<Outcome> {
     return {
       stop: "day_limit", detail: `$${config.MAX_DAY_USD} per day`, model: config.TRIAGE_MODEL,
       steps: 0, seconds: 0, usd: 0, tokens: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 },
-      tools: [], checked: [], cause: "unknown", downgraded: false,
+      tools: [], rejections: [], checked: [], cause: "unknown", downgraded: false,
     };
   }
   const grafana = await connect(config.MCP_GRAFANA_URL, config.MCP_GRAFANA_SERVER_TOKEN);
@@ -40,6 +40,10 @@ async function handle(run: Run): Promise<void> {
   const { stop, detail, cause, steps, seconds, usd } = outcome;
   log("investigated", { run: run.id, stop, detail, cause, steps, seconds, usd });
 
+  if (!config.FILE_ISSUES) {
+    store.save({ ...run, issue: renderIssue(config, { ...run, outcome }) });
+    return;
+  }
   const issues = await connect(config.MCP_GITHUB_ISSUES_URL, config.GITHUB_ISSUES_TOKEN);
   try {
     run.issueUrl = await fileIssue(config, issues, { ...run, outcome });

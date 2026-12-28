@@ -80,7 +80,7 @@ test("the model never sees tools outside the allowlist and cannot leave the repo
 
 test("a malformed report is sent back once more", async () => {
   const out = await run([use("submit_report", { cause: "gremlins" }), use("submit_report", { ...report(1), cause: "unknown" })]);
-  assert.deepEqual([out.stop, out.steps], ["reported", 2]);
+  assert.deepEqual([out.stop, out.steps, out.rejections.length], ["reported", 2, 1]);
   assert.match(JSON.stringify(requests[1]), /Report rejected/);
 });
 

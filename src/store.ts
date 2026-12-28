@@ -14,6 +14,8 @@ export interface Outcome {
   usd: number;
   tokens: { input: number; cacheRead: number; cacheWrite: number; output: number };
   tools: ToolRecord[];
+  /** Why reports were sent back to the model, one entry per attempt. */
+  rejections: string[];
   report?: Report;
   checked: Checked[];
   cause: Cause;
@@ -25,6 +27,8 @@ export interface Run {
   receivedAt: string;
   alerts: Alert[];
   outcome?: Outcome;
+  /** The issue text, kept here when filing is turned off. */
+  issue?: { title: string; body: string };
   issueUrl?: string;
   issueError?: string;
 }
