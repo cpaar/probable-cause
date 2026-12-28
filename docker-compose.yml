@@ -144,6 +144,7 @@ services:
     command: ["http", "--tools=issue_write"]
 
   triage:
+    image: probable-cause-triage # one name for all projects, so parallel stacks never run an old build
     build: .
     restart: unless-stopped
     environment:
