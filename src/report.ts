@@ -19,24 +19,25 @@ export type Cause = keyof typeof CAUSES;
 const Evidence = z.object({
   resultId: z.string().describe('Id of the tool result this comes from, for example "R3".'),
   supportsCause: z.boolean().describe("True if this supports the cause, false if it is only context."),
-  statement: z.string().max(400).describe("What this shows, in one sentence."),
+  statement: z.string().max(1000).describe("What this shows, in one sentence."),
   number: z.number().optional().describe("For metrics: one sample value exactly as the result shows it. Do not calculate."),
-  quote: z.string().max(400).optional().describe("For logs and commits: one unbroken piece of text copied character by character. No ellipsis, no paraphrase."),
+  quote: z.string().max(1000).optional().describe("For logs and commits: one unbroken piece of text copied character by character. No ellipsis, no paraphrase."),
 });
 export type Evidence = z.infer<typeof Evidence>;
 
+// The limits only stop runaway text. Tight ones made the model write most reports twice.
 export const Report = z.object({
   cause: z.enum(Object.keys(CAUSES) as [Cause, ...Cause[]]),
   confidence: z.enum(["low", "medium", "high"]),
-  affected: z.string().max(200).describe("What is affected, for example a consumer group and topic."),
-  since: z.string().max(60).describe("When the problem began, as an RFC 3339 time, as far as the data shows it."),
-  explanation: z.string().max(1500).describe("How the evidence leads to the cause."),
-  evidence: z.array(Evidence).max(8).describe("Each item needs a number or a quote."),
+  affected: z.string().max(600).describe("What is affected, for example a consumer group and topic."),
+  since: z.string().max(300).describe("When the problem began, as an RFC 3339 time, as far as the data shows it."),
+  explanation: z.string().max(5000).describe("How the evidence leads to the cause, in a few sentences."),
+  evidence: z.array(Evidence).max(15).describe("Each item needs a number or a quote."),
   rejected: z.array(z.object({
-    hypothesis: z.string().max(200),
-    reason: z.string().max(400),
-  })).max(6).describe("Other causes you checked, and why they do not fit."),
-  nextStep: z.string().max(500).describe("One concrete next step for a person."),
+    hypothesis: z.string().max(500),
+    reason: z.string().max(1000),
+  })).max(12).describe("Other causes you checked, and why they do not fit."),
+  nextStep: z.string().max(2000).describe("One concrete next step for a person."),
 });
 export type Report = z.infer<typeof Report>;
 
