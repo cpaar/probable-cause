@@ -1,0 +1,389 @@
+{
+  "scenario": "producer-stopped",
+  "attempt": 1,
+  "expected": "producer_stopped",
+  "verdict": "correct",
+  "requeries": [
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed"
+  ],
+  "alert": "Stored orders are stale",
+  "alertAfterSeconds": 115,
+  "run": {
+    "id": "20261228022356-2e8bf420",
+    "receivedAt": "2026-12-28T02:23:56.684Z",
+    "alerts": [
+      {
+        "status": "firing",
+        "labels": {
+          "alertname": "Stored orders are stale",
+          "grafana_folder": "Pipeline",
+          "pipeline": "orders",
+          "severity": "warning"
+        },
+        "annotations": {
+          "description": "No order created within the last 60 seconds has been stored.",
+          "summary": "The newest order in PostgreSQL is too old."
+        },
+        "startsAt": "2026-12-28T02:23:40Z",
+        "values": {
+          "A": 98.47699999809265,
+          "C": 1
+        },
+        "fingerprint": "4f5324c791812768",
+        "generatorURL": "http://localhost:3101/alerting/grafana/stale-data/view?orgId=1"
+      }
+    ],
+    "outcome": {
+      "stop": "reported",
+      "model": "claude-haiku-5-5",
+      "steps": 9,
+      "usd": 0.00680791,
+      "tokens": {
+        "input": 20,
+        "cacheRead": 105641,
+        "cacheWrite": 19896,
+        "output": 6525
+      },
+      "tools": [
+        {
+          "id": "R1",
+          "tool": "alerting_rules_read",
+          "args": {
+            "operation": "list",
+            "search_rule_name": "Stored orders"
+          },
+          "at": "2026-12-28T02:23:58.690Z",
+          "text": "{\"rules\":[{\"uid\":\"stale-data\",\"title\":\"Stored orders are stale\",\"state\":\"firing\",\"health\":\"ok\",\"folder_uid\":\"dg8lf4jtfiolcb\",\"rule_group\":\"pipeline\",\"for\":\"30s\",\"last_evaluation\":\"2026-12-28T02:23:50Z\",\"labels\":{\"pipeline\":\"orders\",\"severity\":\"warning\"},\"annotations\":{\"description\":\"No order created within the last 60 seconds has been stored.\",\"summary\":\"The newest order in PostgreSQL is too old.\"}}],\"truncated\":false}",
+          "isError": false
+        },
+        {
+          "id": "R2",
+          "tool": "list_prometheus_metric_names",
+          "args": {
+            "regex": ".*order.*",
+            "limit": 50
+          },
+          "at": "2026-12-28T02:23:58.691Z",
+          "text": "[\"order_stage_duration_seconds_bucket\",\"order_stage_duration_seconds_count\",\"order_stage_duration_seconds_sum\",\"orders_newest_stored_timestamp_seconds\",\"orders_processed_total\",\"orders_produced_total\"]",
+          "isError": false
+        },
+        {
+          "id": "R3",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "rate(orders_produced_total[5m])",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T02:24:01.447Z",
+          "text": "{\"data\":[{\"metric\":{\"instance\":\"producer:9100\",\"job\":\"producer\"},\"values\":[[1798424400,\"15.331611563937766\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28orders_produced_total%5B5m%5D%29%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R4",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "rate(orders_processed_total[5m])",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T02:24:01.447Z",
+          "text": "{\"data\":[{\"metric\":{\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"partition\":\"0\"},\"values\":[[1798424400,\"4.88527196384395\"]]},{\"metric\":{\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"partition\":\"1\"},\"values\":[[1798424400,\"5.313449699805428\"]]},{\"metric\":{\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"partition\":\"2\"},\"values\":[[1798424400,\"4.787499095002353\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28orders_processed_total%5B5m%5D%29%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R5",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "time() - orders_newest_stored_timestamp_seconds",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T02:24:01.447Z",
+          "text": "{\"data\":[{\"metric\":{\"instance\":\"consumer:9100\",\"job\":\"consumer\"},\"values\":[[1798424400,\"0.2669999599456787\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29+-+orders_newest_stored_timestamp_seconds%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R6",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_produced_total[5m]))",
+            "queryType": "instant"
+          },
+          "at": "2026-12-28T02:24:04.642Z",
+          "text": "{\"data\":[{\"metric\":{},\"value\":[1798424644.654,\"11.288097328483634\"]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_produced_total%5B5m%5D%29%29%22%2C%22instant%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798421044654%22%2C%22to%22%3A%221798424644654%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R7",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_processed_total[5m]))",
+            "queryType": "instant"
+          },
+          "at": "2026-12-28T02:24:04.642Z",
+          "text": "{\"data\":[{\"metric\":{},\"value\":[1798424644.654,\"11.593102443026003\"]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_processed_total%5B5m%5D%29%29%22%2C%22instant%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798421044654%22%2C%22to%22%3A%221798424644654%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R8",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "time() - orders_newest_stored_timestamp_seconds",
+            "queryType": "instant"
+          },
+          "at": "2026-12-28T02:24:04.642Z",
+          "text": "{\"data\":[{\"metric\":{\"instance\":\"consumer:9100\",\"job\":\"consumer\"},\"value\":[1798424644.657,\"123.1340000629425\"]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29+-+orders_newest_stored_timestamp_seconds%22%2C%22instant%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798421044657%22%2C%22to%22%3A%221798424644657%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R9",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "histogram_quantile(0.95, sum by (le, stage) (rate(order_stage_duration_seconds_bucket[5m])))",
+            "queryType": "instant"
+          },
+          "at": "2026-12-28T02:24:04.642Z",
+          "text": "{\"data\":[{\"metric\":{\"stage\":\"enrich\"},\"value\":[1798424644.658,\"0.004458762886597939\"]},{\"metric\":{\"stage\":\"store\"},\"value\":[1798424644.658,\"0.001880239520958084\"]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22histogram_quantile%280.95%2C+sum+by+%28le%2C+stage%29+%28rate%28order_stage_duration_seconds_bucket%5B5m%5D%29%29%29%22%2C%22instant%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798421044658%22%2C%22to%22%3A%221798424644658%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R10",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{job=\"consumer\"} |~ \"(?i)error|warn|fail|retry|timeout|poison|pool\"",
+            "startRfc3339": "now-30m",
+            "limit": 30
+          },
+          "at": "2026-12-28T02:24:07.896Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_streams\",\"summary\":\"The stream selector matches no logs in this range.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check labels with list_loki_label_names and list_loki_label_values.\"],\"debug\":{\"timeRange\":\"2026-12-28T01:54:07Z to 2026-12-28T02:24:07Z\"}},\"metadata\":{\"linesReturned\":0,\"maxLinesAllowed\":30,\"resultsTruncated\":false,\"totalLinesScanned\":0,\"startTime\":\"now-30m\",\"endTime\":\"2026-12-28T02:24:07Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R11",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "time() - orders_newest_stored_timestamp_seconds",
+            "queryType": "range",
+            "startTime": "now-30m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:24:07.896Z",
+          "text": "{\"data\":[{\"metric\":{\"instance\":\"consumer:9100\",\"job\":\"consumer\"},\"values\":[[1798424220,\"0.33500003814697266\"],[1798424280,\"0.28299999237060547\"],[1798424340,\"0.2820000648498535\"],[1798424400,\"0.2669999599456787\"],[1798424460,\"0.2560000419616699\"],[1798424520,\"0.28800010681152344\"],[1798424580,\"58.47699999809265\"],[1798424640,\"118.47699999809265\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22time%28%29+-+orders_newest_stored_timestamp_seconds%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-30m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R12",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_processed_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-15m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:24:11.836Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798424220,\"16.930925\"],[1798424280,\"19.272727272727273\"],[1798424340,\"19.362580222896938\"],[1798424400,\"19.363636363636363\"],[1798424460,\"19.363636363636363\"],[1798424520,\"19.363636363636363\"],[1798424580,\"0\"],[1798424640,\"0\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_processed_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-15m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R13",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_produced_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-15m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:24:11.836Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798424220,\"18.854816666666668\"],[1798424280,\"19.271676090395072\"],[1798424340,\"19.272026471764665\"],[1798424400,\"19.272727272727273\"],[1798424460,\"19.272727272727273\"],[1798424520,\"19.272376865875167\"],[1798424580,\"0\"],[1798424640,\"0\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_produced_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-15m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R14",
+          "tool": "list_loki_label_values",
+          "args": {
+            "labelName": "job",
+            "startRfc3339": "now-1h"
+          },
+          "at": "2026-12-28T02:24:11.836Z",
+          "text": "[]",
+          "isError": false
+        },
+        {
+          "id": "R15",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "up",
+            "queryType": "range",
+            "startTime": "now-15m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:24:15.771Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"up\",\"instance\":\"consumer:9100\",\"job\":\"consumer\"},\"values\":[[1798424160,\"0\"],[1798424220,\"1\"],[1798424280,\"1\"],[1798424340,\"1\"],[1798424400,\"1\"],[1798424460,\"1\"],[1798424520,\"1\"],[1798424580,\"1\"],[1798424640,\"1\"]]},{\"metric\":{\"__name__\":\"up\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\"},\"values\":[[1798424220,\"1\"],[1798424280,\"1\"],[1798424340,\"1\"],[1798424400,\"1\"],[1798424460,\"1\"],[1798424520,\"1\"],[1798424580,\"1\"],[1798424640,\"1\"]]},{\"metric\":{\"__name__\":\"up\",\"instance\":\"producer:9100\",\"job\":\"producer\"},\"values\":[[1798424160,\"0\"],[1798424220,\"1\"],[1798424280,\"1\"],[1798424340,\"1\"],[1798424400,\"1\"],[1798424460,\"1\"],[1798424520,\"1\"],[1798424580,\"1\"],[1798424640,\"1\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22up%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-15m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R16",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "orders_produced_total",
+            "queryType": "range",
+            "startTime": "now-6m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:24:15.771Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"orders_produced_total\",\"instance\":\"producer:9100\",\"job\":\"producer\"},\"values\":[[1798424280,\"2275\"],[1798424340,\"3435\"],[1798424400,\"4595\"],[1798424460,\"5755\"],[1798424520,\"6915\"],[1798424580,\"6960\"],[1798424640,\"6960\"]]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22orders_produced_total%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-6m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R17",
+          "tool": "list_loki_label_values",
+          "args": {
+            "labelName": "container",
+            "startRfc3339": "now-30m"
+          },
+          "at": "2026-12-28T02:24:18.596Z",
+          "text": "[]",
+          "isError": false
+        },
+        {
+          "id": "R18",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_produced_total[1m]))",
+            "queryType": "instant"
+          },
+          "at": "2026-12-28T02:24:18.596Z",
+          "text": "{\"data\":[{\"metric\":{},\"value\":[1798424658.605,\"0\"]}],\"exploreUrl\":\"http://localhost:3101/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_produced_total%5B1m%5D%29%29%22%2C%22instant%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798421058605%22%2C%22to%22%3A%221798424658605%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        }
+      ],
+      "report": {
+        "cause": "producer_stopped",
+        "confidence": "medium",
+        "affected": "Pipeline \"orders\": producer (instance producer:9100) and the orders consumer (job consumer, partitions 0-2); the orders_newest_stored_timestamp_seconds freshness metric.",
+        "since": "2026-12-28T02:22:00Z",
+        "explanation": "No new orders are being produced. orders_produced_total is flat at 6960 from 02:23:00 onward while the producer target stays up, and the 1m production rate fell from about 19 orders/s to 0. Consumption tracked production until then and dropped to 0 at the same time, so the consumer was keeping up and had nothing to process. Its stage latencies were tiny, so it was not slow. Lag was about 0.3s until 02:22 and then grew to 58.5s and 118.5s, matching a stop in new orders. Consumer and kafka-exporter targets were up, which argues against consumer_down and broker_unavailable. Producer and Loki logs could not be read, so the reason the producer stopped is not confirmed.",
+        "evidence": [
+          {
+            "resultId": "R16",
+            "supportsCause": true,
+            "statement": "orders_produced_total is flat at 6960 from 02:23:00 onward (last two samples), after rising by about 1160 per minute earlier.",
+            "number": 6960
+          },
+          {
+            "resultId": "R15",
+            "supportsCause": true,
+            "statement": "The producer target is up (up=1) during the same window, so the process is running but not producing.",
+            "number": 1
+          },
+          {
+            "resultId": "R12",
+            "supportsCause": true,
+            "statement": "Summed consumer processing rate fell to 0 in the 1m window at 02:23:00, after holding at about 19.36/s, so consumption stopped with production.",
+            "number": 0
+          },
+          {
+            "resultId": "R11",
+            "supportsCause": true,
+            "statement": "Lag grew from 0.288s to 58.477s to 118.477s in consecutive minutes, showing the newest stored order stopped advancing.",
+            "number": 118.47699999809265
+          },
+          {
+            "resultId": "R9",
+            "supportsCause": false,
+            "statement": "Stage p95 durations are tiny (enrich 0.0045s, store 0.0019s), so the consumer's per-message work is not slow.",
+            "number": 0.001880239520958084
+          }
+        ],
+        "rejected": [
+          {
+            "hypothesis": "slow_processing",
+            "reason": "Stage p95 latencies are a few milliseconds and processing rate matched production until the stop."
+          },
+          {
+            "hypothesis": "traffic_increase",
+            "reason": "Production rate fell to zero; there was no growth in incoming data."
+          },
+          {
+            "hypothesis": "consumer_down",
+            "reason": "Consumer target stayed up; the consumer went idle only because no new orders arrived."
+          },
+          {
+            "hypothesis": "broker_unavailable",
+            "reason": "kafka-exporter stayed up; no broker error logs were available to confirm an outage."
+          },
+          {
+            "hypothesis": "db_unavailable / db_pool_exhausted",
+            "reason": "Store stage latency stayed at about 2ms and consumption went idle rather than backing up, so no DB wait is visible."
+          },
+          {
+            "hypothesis": "poison_message",
+            "reason": "Processing did not stall or retry; the rate fell to 0 because the input stopped."
+          }
+        ],
+        "nextStep": "Check the producer process and its logs directly (no producer log streams were found in Loki) for why it stopped producing around 02:22-02:23Z, and restart it if it is idle or hung."
+      },
+      "checked": [
+        {
+          "resultId": "R16",
+          "supportsCause": true,
+          "statement": "orders_produced_total is flat at 6960 from 02:23:00 onward (last two samples), after rising by about 1160 per minute earlier.",
+          "number": 6960,
+          "ok": true
+        },
+        {
+          "resultId": "R15",
+          "supportsCause": true,
+          "statement": "The producer target is up (up=1) during the same window, so the process is running but not producing.",
+          "number": 1,
+          "ok": true
+        },
+        {
+          "resultId": "R12",
+          "supportsCause": true,
+          "statement": "Summed consumer processing rate fell to 0 in the 1m window at 02:23:00, after holding at about 19.36/s, so consumption stopped with production.",
+          "number": 0,
+          "ok": true
+        },
+        {
+          "resultId": "R11",
+          "supportsCause": true,
+          "statement": "Lag grew from 0.288s to 58.477s to 118.477s in consecutive minutes, showing the newest stored order stopped advancing.",
+          "number": 118.47699999809265,
+          "ok": true
+        },
+        {
+          "resultId": "R9",
+          "supportsCause": false,
+          "statement": "Stage p95 durations are tiny (enrich 0.0045s, store 0.0019s), so the consumer's per-message work is not slow.",
+          "number": 0.001880239520958084,
+          "ok": true
+        }
+      ],
+      "seconds": 36.578,
+      "cause": "producer_stopped",
+      "downgraded": false
+    },
+    "issue": {
+      "title": "[triage] Stored orders are stale: producer_stopped",
+      "body": "## Assessment\n\n**Most likely cause: `producer_stopped`** (confidence: medium)\n\nNo new orders are being produced. orders\\_produced\\_total is flat at 6960 from 02:23:00 onward while the producer target stays up, and the 1m production rate fell from about 19 orders/s to 0. Consumption tracked production until then and dropped to 0 at the same time, so the consumer was keeping up and had nothing to process. Its stage latencies were tiny, so it was not slow. Lag was about 0.3s until 02:22 and then grew to 58.5s and 118.5s, matching a stop in new orders. Consumer and kafka-exporter targets were up, which argues against consumer\\_down and broker\\_unavailable. Producer and Loki logs could not be read, so the reason the producer stopped is not confirmed.\n\n_Only the items under Evidence were compared with the query results. All other text is the agent's own wording._\n\n## What is affected\n\n- Alert: Stored orders are stale\n- Firing since: 2026-12-28T02:23:40Z\n- Affected: Pipeline \"orders\": producer (instance producer:9100) and the orders consumer (job consumer, partitions 0-2); the orders\\_newest\\_stored\\_timestamp\\_seconds freshness metric.\n- Problem began, according to the agent: 2026-12-28T02:22:00Z\n\n## Evidence\n\n**orders\\_produced\\_total is flat at 6960 from 02:23:00 onward (last two samples), after rising by about 1160 per minute earlier.**\n\n```\nquery_prometheus: orders_produced_total\nvalue: 6960\n```\n\nQueried at 2026-12-28T02:24:15.771Z · [Open in Grafana](http://localhost:3101/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22orders_produced_total%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798423720000%22%2C%22to%22%3A%221798424655771%22%7D%7D%7D)\n\n**The producer target is up (up=1) during the same window, so the process is running but not producing.**\n\n```\nquery_prometheus: up\nvalue: 1\n```\n\nQueried at 2026-12-28T02:24:15.771Z · [Open in Grafana](http://localhost:3101/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22up%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798423720000%22%2C%22to%22%3A%221798424655771%22%7D%7D%7D)\n\n**Summed consumer processing rate fell to 0 in the 1m window at 02:23:00, after holding at about 19.36/s, so consumption stopped with production.**\n\n```\nquery_prometheus: sum(rate(orders_processed_total[1m]))\nvalue: 0\n```\n\nQueried at 2026-12-28T02:24:11.836Z · [Open in Grafana](http://localhost:3101/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum%28rate%28orders_processed_total%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798423720000%22%2C%22to%22%3A%221798424651836%22%7D%7D%7D)\n\n**Lag grew from 0.288s to 58.477s to 118.477s in consecutive minutes, showing the newest stored order stopped advancing.**\n\n```\nquery_prometheus: time() - orders_newest_stored_timestamp_seconds\nvalue: 118.47699999809265\n```\n\nQueried at 2026-12-28T02:24:07.896Z · [Open in Grafana](http://localhost:3101/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22time%28%29+-+orders_newest_stored_timestamp_seconds%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798423720000%22%2C%22to%22%3A%221798424647896%22%7D%7D%7D)\n\n**Stage p95 durations are tiny (enrich 0.0045s, store 0.0019s), so the consumer's per-message work is not slow.** (context)\n\n```\nquery_prometheus: histogram_quantile(0.95, sum by (le, stage) (rate(order_stage_duration_seconds_bucket[5m])))\nvalue: 0.001880239520958084\n```\n\nQueried at 2026-12-28T02:24:04.642Z · [Open in Grafana](http://localhost:3101/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22histogram_quantile%280.95%2C+sum+by+%28le%2C+stage%29+%28rate%28order_stage_duration_seconds_bucket%5B5m%5D%29%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798423720000%22%2C%22to%22%3A%221798424644642%22%7D%7D%7D)\n\n## Rejected hypotheses\n\n- **slow\\_processing**: Stage p95 latencies are a few milliseconds and processing rate matched production until the stop.\n- **traffic\\_increase**: Production rate fell to zero; there was no growth in incoming data.\n- **consumer\\_down**: Consumer target stayed up; the consumer went idle only because no new orders arrived.\n- **broker\\_unavailable**: kafka-exporter stayed up; no broker error logs were available to confirm an outage.\n- **db\\_unavailable / db\\_pool\\_exhausted**: Store stage latency stayed at about 2ms and consumption went idle rather than backing up, so no DB wait is visible.\n- **poison\\_message**: Processing did not stall or retry; the rate fell to 0 because the input stopped.\n\n## Suggested next step\n\nCheck the producer process and its logs directly (no producer log streams were found in Loki) for why it stopped producing around 02:22-02:23Z, and restart it if it is idle or hung.\n\n---\n\n_Filed by probable-cause, an automated read-only triage agent. Check before acting. Run `20261228022356-2e8bf420`, claude-haiku-5-5, 9 steps, 18 tool calls, 37 s, $0.0068._"
+    }
+  },
+  "reason": "producer_stopped"
+}

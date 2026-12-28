@@ -1,0 +1,357 @@
+{
+  "scenario": "poison-message",
+  "attempt": 1,
+  "expected": "poison_message",
+  "verdict": "correct",
+  "requeries": [
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed"
+  ],
+  "alert": "Order error rate high",
+  "alertAfterSeconds": 55,
+  "run": {
+    "id": "20261228022253-f2b571fd",
+    "receivedAt": "2026-12-28T02:22:53.357Z",
+    "alerts": [
+      {
+        "status": "firing",
+        "labels": {
+          "alertname": "Order error rate high",
+          "grafana_folder": "Pipeline",
+          "pipeline": "orders",
+          "severity": "warning"
+        },
+        "annotations": {
+          "description": "More than 5 % of processing attempts failed over the last minute.",
+          "summary": "A high share of attempts to process an order fails."
+        },
+        "startsAt": "2026-12-28T02:22:40Z",
+        "values": {
+          "A": 0.1609070641754559,
+          "C": 1
+        },
+        "fingerprint": "ae12c9fa2f83ff30",
+        "generatorURL": "http://localhost:3100/alerting/grafana/error-rate/view?orgId=1"
+      }
+    ],
+    "outcome": {
+      "stop": "reported",
+      "model": "claude-haiku-5-5",
+      "steps": 8,
+      "usd": 0.005275484999999999,
+      "tokens": {
+        "input": 18,
+        "cacheRead": 84406,
+        "cacheWrite": 17045,
+        "output": 4598
+      },
+      "tools": [
+        {
+          "id": "R1",
+          "tool": "list_prometheus_metric_names",
+          "args": {
+            "regex": ".*order.*",
+            "limit": 50,
+            "startRfc3339": "now-2h"
+          },
+          "at": "2026-12-28T02:22:56.118Z",
+          "text": "[\"order_stage_duration_seconds_bucket\",\"order_stage_duration_seconds_count\",\"order_stage_duration_seconds_sum\",\"orders_failed_total\",\"orders_newest_stored_timestamp_seconds\",\"orders_processed_total\",\"orders_produced_total\"]",
+          "isError": false
+        },
+        {
+          "id": "R2",
+          "tool": "alerting_rules_read",
+          "args": {
+            "operation": "list",
+            "search_rule_name": "Order error rate",
+            "rule_limit": 5
+          },
+          "at": "2026-12-28T02:22:56.119Z",
+          "text": "{\"rules\":[{\"uid\":\"error-rate\",\"title\":\"Order error rate high\",\"state\":\"firing\",\"health\":\"ok\",\"folder_uid\":\"fg8lf450a0dtsf\",\"rule_group\":\"pipeline\",\"for\":\"20s\",\"last_evaluation\":\"2026-12-28T02:22:50Z\",\"labels\":{\"pipeline\":\"orders\",\"severity\":\"warning\"},\"annotations\":{\"description\":\"More than 5 % of processing attempts failed over the last minute.\",\"summary\":\"A high share of attempts to process an order fails.\"}}],\"truncated\":false}",
+          "isError": false
+        },
+        {
+          "id": "R3",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (reason) (rate(orders_failed_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-30m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:22:58.667Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_series\",\"summary\":\"Every metric in the query has series in this range; label matchers, comparisons or vector matching removed them all.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check label values with list_prometheus_label_values, or run each part of the query alone.\"],\"debug\":{\"timeRange\":\"2026-12-28T01:52:58Z to 2026-12-28T02:22:58Z\"}},\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28reason%29+%28rate%28orders_failed_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-30m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R4",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_processed_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-30m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:22:58.668Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798424220,\"19.272727272727273\"],[1798424280,\"19.271676090395072\"],[1798424340,\"19.363636363636363\"],[1798424400,\"19.272727272727273\"],[1798424460,\"19.272376865875167\"],[1798424520,\"19.126924965000637\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_processed_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-30m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R5",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_produced_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-30m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:22:58.668Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798424220,\"19.363636363636363\"],[1798424280,\"19.271676090395072\"],[1798424340,\"19.363988436153388\"],[1798424400,\"19.363988436153388\"],[1798424460,\"19.36328430392175\"],[1798424520,\"19.363636363636363\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_produced_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-30m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R6",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_failed_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-30m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:23:01.016Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798424580,\"3.8727272727272726\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_failed_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-30m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R7",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (stage) (rate(order_stage_duration_seconds_sum[1m]) / rate(order_stage_duration_seconds_count[1m]))",
+            "queryType": "range",
+            "startTime": "now-30m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T02:23:01.016Z",
+          "text": "{\"data\":[{\"metric\":{\"stage\":\"enrich\"},\"values\":[[1798424220,\"0.002308067856603721\"],[1798424280,\"0.0023496538613207267\"],[1798424340,\"0.002287468221596395\"],[1798424400,\"0.0022938932141504313\"],[1798424460,\"0.0022684595915100354\"],[1798424520,\"0.0022704979096944025\"],[1798424580,\"0.002317886211207179\"]]},{\"metric\":{\"stage\":\"store\"},\"values\":[[1798424220,\"0.0006889785820754611\"],[1798424280,\"0.0007556511726411189\"],[1798424340,\"0.0005366637539908558\"],[1798424400,\"0.0006090114132080817\"],[1798424460,\"0.0007034255179243565\"],[1798424520,\"0.0006531149866938011\"],[1798424580,\"0.0007596489525860672\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_sum%5B1m%5D%29+%2F+rate%28order_stage_duration_seconds_count%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-30m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R8",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{pipeline=\"orders\"} |~ \"(?i)error|fail|exception\"",
+            "startRfc3339": "now-15m",
+            "limit": 15
+          },
+          "at": "2026-12-28T02:23:04.208Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_streams\",\"summary\":\"The stream selector matches no logs in this range.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check labels with list_loki_label_names and list_loki_label_values.\"],\"debug\":{\"timeRange\":\"2026-12-28T02:08:04Z to 2026-12-28T02:23:04Z\"}},\"metadata\":{\"linesReturned\":0,\"maxLinesAllowed\":15,\"resultsTruncated\":false,\"totalLinesScanned\":0,\"startTime\":\"now-15m\",\"endTime\":\"2026-12-28T02:23:04Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R9",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "rate(orders_failed_total[1m])",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T02:23:04.208Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_series\",\"summary\":\"Every metric in the query has series in this range; label matchers, comparisons or vector matching removed them all.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check label values with list_prometheus_label_values, or run each part of the query alone.\"],\"debug\":{\"timeRange\":\"2026-12-28T00:23:04Z to 2026-12-28T02:23:04Z\"}},\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28orders_failed_total%5B1m%5D%29%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R10",
+          "tool": "list_loki_label_values",
+          "args": {
+            "labelName": "app",
+            "startRfc3339": "now-2h"
+          },
+          "at": "2026-12-28T02:23:07.278Z",
+          "text": "[]",
+          "isError": false
+        },
+        {
+          "id": "R11",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "orders_failed_total",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T02:23:07.278Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_series\",\"summary\":\"Every metric in the query has series in this range; label matchers, comparisons or vector matching removed them all.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check label values with list_prometheus_label_values, or run each part of the query alone.\"],\"debug\":{\"timeRange\":\"2026-12-28T00:23:07Z to 2026-12-28T02:23:07Z\"}},\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22orders_failed_total%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R12",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "orders_failed_total",
+            "queryType": "range",
+            "startTime": "now-5m",
+            "endTime": "now",
+            "stepSeconds": 15
+          },
+          "at": "2026-12-28T02:23:10.352Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"orders_failed_total\",\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"partition\":\"1\",\"stage\":\"parse\"},\"values\":[[1798424520,\"6\"],[1798424535,\"64\"],[1798424550,\"123\"],[1798424565,\"181\"],[1798424580,\"239\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22orders_failed_total%22%2C%22interval%22%3A%2215s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-5m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R13",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_processed_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T02:23:10.352Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798424400,\"19.272727272727273\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_processed_total%5B1m%5D%29%29%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R14",
+          "tool": "list_loki_label_names",
+          "args": {
+            "startRfc3339": "now-2h"
+          },
+          "at": "2026-12-28T02:23:10.352Z",
+          "text": "[\"service\",\"service_name\"]",
+          "isError": false
+        },
+        {
+          "id": "R15",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{service_name=~\".*order.*\"} |~ \"(?i)parse|error|fail\"",
+            "startRfc3339": "now-10m",
+            "limit": 10
+          },
+          "at": "2026-12-28T02:23:13.237Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_streams\",\"summary\":\"The stream selector matches no logs in this range.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check labels with list_loki_label_names and list_loki_label_values.\"],\"debug\":{\"timeRange\":\"2026-12-28T02:13:13Z to 2026-12-28T02:23:13Z\"}},\"metadata\":{\"linesReturned\":0,\"maxLinesAllowed\":10,\"resultsTruncated\":false,\"totalLinesScanned\":0,\"startTime\":\"now-10m\",\"endTime\":\"2026-12-28T02:23:13Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R16",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "orders_processed_total",
+            "queryType": "range",
+            "startTime": "now-3m",
+            "endTime": "now",
+            "stepSeconds": 30
+          },
+          "at": "2026-12-28T02:23:13.237Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"orders_processed_total\",\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"partition\":\"0\"},\"values\":[[1798424400,\"1468\"],[1798424430,\"1654\"],[1798424460,\"1838\"],[1798424490,\"2024\"],[1798424520,\"2233\"],[1798424550,\"2414\"],[1798424580,\"2620\"]]},{\"metric\":{\"__name__\":\"orders_processed_total\",\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"partition\":\"1\"},\"values\":[[1798424400,\"1701\"],[1798424430,\"1905\"],[1798424460,\"2108\"],[1798424490,\"2311\"],[1798424520,\"2505\"],[1798424550,\"2505\"],[1798424580,\"2505\"]]},{\"metric\":{\"__name__\":\"orders_processed_total\",\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"partition\":\"2\"},\"values\":[[1798424400,\"1526\"],[1798424430,\"1716\"],[1798424460,\"1909\"],[1798424490,\"2100\"],[1798424520,\"2269\"],[1798424550,\"2457\"],[1798424580,\"2636\"]]}],\"exploreUrl\":\"http://localhost:3100/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22orders_processed_total%22%2C%22interval%22%3A%2230s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-3m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        }
+      ],
+      "report": {
+        "cause": "poison_message",
+        "confidence": "medium",
+        "affected": "orders pipeline, consumer partition 1 (parse stage). Partitions 0 and 2 keep processing normally.",
+        "since": "2026-12-28T02:22:00Z",
+        "explanation": "Failures are confined to one partition and one stage. orders_failed_total{partition=\"1\",stage=\"parse\"} rose from 6 to 239 within about a minute, at roughly 3.9 per second. Over the same window orders_processed_total for partition 1 stopped increasing at 2505 (02:22:00 onward), while partitions 0 and 2 kept climbing. This fits a single invalid message that fails to parse and is retried, blocking partition 1. The overall failure share (about 16%) is what the alert measures. Per-stage latency for enrich and store stayed flat, so the slowdown is not in dependencies. Logs for the orders service returned no lines, so the offending message could not be read directly. A breaking change would normally hit all partitions, which is not what is seen.",
+        "evidence": [
+          {
+            "resultId": "R12",
+            "supportsCause": true,
+            "statement": "orders_failed_total for partition 1, stage parse, rose from 6 to 239 in about one minute.",
+            "number": 239
+          },
+          {
+            "resultId": "R16",
+            "supportsCause": true,
+            "statement": "orders_processed_total for partition 1 stopped increasing: it reached 2505 at 02:22:00 and stayed at 2505 at 02:23:00.",
+            "number": 2505
+          },
+          {
+            "resultId": "R16",
+            "supportsCause": true,
+            "statement": "orders_processed_total for partition 0 was still increasing at the same time, which means only partition 1 is blocked.",
+            "number": 2620
+          },
+          {
+            "resultId": "R7",
+            "supportsCause": false,
+            "statement": "Stage latency for enrich and store stayed flat, so dependency slowness is not the cause.",
+            "number": 0.002317886211207179
+          }
+        ],
+        "rejected": [
+          {
+            "hypothesis": "slow_processing",
+            "reason": "Per-stage latency for enrich and store is flat around 0.002 and 0.0007 seconds, and the failures are parse errors, not timeouts."
+          },
+          {
+            "hypothesis": "breaking_change",
+            "reason": "Failures appear only on partition 1, while the other partitions process normally. A deploy-level format change would affect all partitions. No commit was checked."
+          },
+          {
+            "hypothesis": "traffic_increase",
+            "reason": "Produced rate is about 19.36 per second and processed rate on partitions 0 and 2 is steady. There is no sign of backlog growth across all partitions."
+          },
+          {
+            "hypothesis": "producer_stopped",
+            "reason": "orders_produced_total stays around 19.3 per second, so new data keeps arriving."
+          },
+          {
+            "hypothesis": "consumer_down",
+            "reason": "Partitions 0 and 2 keep processing, so the consumer process is running."
+          }
+        ],
+        "nextStep": "Find the message at the head of partition 1 (the offset after the last successful one, about 02:22:00) in the orders topic, confirm it fails to parse, then skip or move it to a dead-letter topic and add a parse-failure dead-letter path so one bad message cannot block a partition."
+      },
+      "checked": [
+        {
+          "resultId": "R12",
+          "supportsCause": true,
+          "statement": "orders_failed_total for partition 1, stage parse, rose from 6 to 239 in about one minute.",
+          "number": 239,
+          "ok": true
+        },
+        {
+          "resultId": "R16",
+          "supportsCause": true,
+          "statement": "orders_processed_total for partition 1 stopped increasing: it reached 2505 at 02:22:00 and stayed at 2505 at 02:23:00.",
+          "number": 2505,
+          "ok": true
+        },
+        {
+          "resultId": "R16",
+          "supportsCause": true,
+          "statement": "orders_processed_total for partition 0 was still increasing at the same time, which means only partition 1 is blocked.",
+          "number": 2620,
+          "ok": true
+        },
+        {
+          "resultId": "R7",
+          "supportsCause": false,
+          "statement": "Stage latency for enrich and store stayed flat, so dependency slowness is not the cause.",
+          "number": 0.002317886211207179,
+          "ok": true
+        }
+      ],
+      "seconds": 27.976,
+      "cause": "poison_message",
+      "downgraded": false
+    },
+    "issue": {
+      "title": "[triage] Order error rate high: poison_message",
+      "body": "## Assessment\n\n**Most likely cause: `poison_message`** (confidence: medium)\n\nFailures are confined to one partition and one stage. orders\\_failed\\_total{partition=\"1\",stage=\"parse\"} rose from 6 to 239 within about a minute, at roughly 3.9 per second. Over the same window orders\\_processed\\_total for partition 1 stopped increasing at 2505 (02:22:00 onward), while partitions 0 and 2 kept climbing. This fits a single invalid message that fails to parse and is retried, blocking partition 1. The overall failure share (about 16%) is what the alert measures. Per-stage latency for enrich and store stayed flat, so the slowdown is not in dependencies. Logs for the orders service returned no lines, so the offending message could not be read directly. A breaking change would normally hit all partitions, which is not what is seen.\n\n_Only the items under Evidence were compared with the query results. All other text is the agent's own wording._\n\n## What is affected\n\n- Alert: Order error rate high\n- Firing since: 2026-12-28T02:22:40Z\n- Affected: orders pipeline, consumer partition 1 (parse stage). Partitions 0 and 2 keep processing normally.\n- Problem began, according to the agent: 2026-12-28T02:22:00Z\n\n## Evidence\n\n**orders\\_failed\\_total for partition 1, stage parse, rose from 6 to 239 in about one minute.**\n\n```\nquery_prometheus: orders_failed_total\nvalue: 239\n```\n\nQueried at 2026-12-28T02:23:10.352Z · [Open in Grafana](http://localhost:3100/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22orders_failed_total%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798423660000%22%2C%22to%22%3A%221798424590352%22%7D%7D%7D)\n\n**orders\\_processed\\_total for partition 1 stopped increasing: it reached 2505 at 02:22:00 and stayed at 2505 at 02:23:00.**\n\n```\nquery_prometheus: orders_processed_total\nvalue: 2505\n```\n\nQueried at 2026-12-28T02:23:13.237Z · [Open in Grafana](http://localhost:3100/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22orders_processed_total%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798423660000%22%2C%22to%22%3A%221798424593237%22%7D%7D%7D)\n\n**orders\\_processed\\_total for partition 0 was still increasing at the same time, which means only partition 1 is blocked.**\n\n```\nquery_prometheus: orders_processed_total\nvalue: 2620\n```\n\nQueried at 2026-12-28T02:23:13.237Z · [Open in Grafana](http://localhost:3100/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22orders_processed_total%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798423660000%22%2C%22to%22%3A%221798424593237%22%7D%7D%7D)\n\n**Stage latency for enrich and store stayed flat, so dependency slowness is not the cause.** (context)\n\n```\nquery_prometheus: sum by (stage) (rate(order_stage_duration_seconds_sum[1m]) / rate(order_stage_duration_seconds_count[1m]))\nvalue: 0.002317886211207179\n```\n\nQueried at 2026-12-28T02:23:01.016Z · [Open in Grafana](http://localhost:3100/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_sum%5B1m%5D%29+%2F+rate%28order_stage_duration_seconds_count%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798423660000%22%2C%22to%22%3A%221798424581016%22%7D%7D%7D)\n\n## Rejected hypotheses\n\n- **slow\\_processing**: Per-stage latency for enrich and store is flat around 0.002 and 0.0007 seconds, and the failures are parse errors, not timeouts.\n- **breaking\\_change**: Failures appear only on partition 1, while the other partitions process normally. A deploy-level format change would affect all partitions. No commit was checked.\n- **traffic\\_increase**: Produced rate is about 19.36 per second and processed rate on partitions 0 and 2 is steady. There is no sign of backlog growth across all partitions.\n- **producer\\_stopped**: orders\\_produced\\_total stays around 19.3 per second, so new data keeps arriving.\n- **consumer\\_down**: Partitions 0 and 2 keep processing, so the consumer process is running.\n\n## Suggested next step\n\nFind the message at the head of partition 1 (the offset after the last successful one, about 02:22:00) in the orders topic, confirm it fails to parse, then skip or move it to a dead-letter topic and add a parse-failure dead-letter path so one bad message cannot block a partition.\n\n---\n\n_Filed by probable-cause, an automated read-only triage agent. Check before acting. Run `20261228022253-f2b571fd`, claude-haiku-5-5, 8 steps, 16 tool calls, 28 s, $0.0053._"
+    }
+  },
+  "reason": "poison_message"
+}
