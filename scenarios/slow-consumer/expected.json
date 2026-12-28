@@ -1,0 +1,5 @@
+{
+  "title": "Consumer too slow",
+  "cause": "slow_processing",
+  "active": "sum(rate(order_stage_duration_seconds_sum{stage=\"enrich\"}[30s])) / sum(rate(order_stage_duration_seconds_count{stage=\"enrich\"}[30s])) > 0.2"
+}

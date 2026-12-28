@@ -1,0 +1,5 @@
+{
+  "title": "Producer sends nothing",
+  "cause": "producer_stopped",
+  "active": "sum(rate(orders_produced_total[30s])) == 0 and sum(kafka_consumergroup_lag{topic=\"orders\"}) == 0"
+}

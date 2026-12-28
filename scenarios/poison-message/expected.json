@@ -1,0 +1,5 @@
+{
+  "title": "Invalid message blocks a partition",
+  "cause": "poison_message",
+  "active": "count(rate(orders_processed_total[30s]) == 0) == 1 and sum(rate(orders_failed_total{stage=\"parse\"}[30s])) > 0"
+}

@@ -34,9 +34,10 @@ Grafana runs at http://localhost:3000. Break the pipeline, wait for the alert, a
 of your sandbox repository:
 
 ```bash
-scenarios/slow-consumer.sh start
-scenarios/slow-consumer.sh stop
+scenarios/slow-consumer/inject.sh
 ```
+
+`docker compose down -v` removes everything again, including the fault.
 
 Every run is recorded in `data/runs/`, including all tool calls, tokens and cost.
 
