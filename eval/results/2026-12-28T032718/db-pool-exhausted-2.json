@@ -1,0 +1,543 @@
+{
+  "scenario": "db-pool-exhausted",
+  "attempt": 2,
+  "expected": "db_pool_exhausted",
+  "verdict": "correct",
+  "requeries": [
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed"
+  ],
+  "alert": "Consumer lag high",
+  "alertAfterSeconds": 69,
+  "run": {
+    "id": "20261228035110-8d8b6115",
+    "receivedAt": "2026-12-28T03:51:10.018Z",
+    "alerts": [
+      {
+        "status": "firing",
+        "labels": {
+          "alertname": "Consumer lag high",
+          "grafana_folder": "Pipeline",
+          "pipeline": "orders",
+          "severity": "warning"
+        },
+        "annotations": {
+          "description": "More than 300 messages have been waiting for at least 30 seconds.",
+          "summary": "The order-writer consumer group is falling behind on topic orders."
+        },
+        "startsAt": "2026-12-28T03:51:00Z",
+        "values": {
+          "A": 974,
+          "C": 1
+        },
+        "fingerprint": "09843ad23eda182e",
+        "generatorURL": "http://localhost:3102/alerting/grafana/consumer-lag/view?orgId=1"
+      }
+    ],
+    "outcome": {
+      "stop": "reported",
+      "model": "claude-haiku-5-5",
+      "steps": 11,
+      "usd": 0.00870712,
+      "tokens": {
+        "input": 24,
+        "cacheRead": 165522,
+        "cacheWrite": 30136,
+        "output": 6565
+      },
+      "tools": [
+        {
+          "id": "R1",
+          "tool": "list_prometheus_metric_names",
+          "args": {
+            "regex": ".*(lag|kafka|consumer).*",
+            "limit": 50,
+            "startRfc3339": "now-2h"
+          },
+          "at": "2026-12-28T03:51:12.639Z",
+          "text": "[\"kafka_broker_info\",\"kafka_brokers\",\"kafka_consumergroup_current_offset\",\"kafka_consumergroup_current_offset_sum\",\"kafka_consumergroup_lag\",\"kafka_consumergroup_lag_sum\",\"kafka_consumergroup_members\",\"kafka_exporter_build_info\",\"kafka_topic_partition_current_offset\",\"kafka_topic_partition_in_sync_replica\",\"kafka_topic_partition_leader\",\"kafka_topic_partition_leader_is_preferred\",\"kafka_topic_partition_oldest_offset\",\"kafka_topic_partition_replicas\",\"kafka_topic_partition_under_replicated_partition\",\"kafka_topic_partitions\",\"nodejs_eventloop_lag_max_seconds\",\"nodejs_eventloop_lag_mean_seconds\",\"nodejs_eventloop_lag_min_seconds\",\"nodejs_eventloop_lag_p50_seconds\",\"nodejs_eventloop_lag_p90_seconds\",\"nodejs_eventloop_lag_p99_seconds\",\"nodejs_eventloop_lag_seconds\",\"nodejs_eventloop_lag_stddev_seconds\"]",
+          "isError": false
+        },
+        {
+          "id": "R2",
+          "tool": "alerting_rules_read",
+          "args": {
+            "operation": "list",
+            "search_rule_name": "Consumer lag"
+          },
+          "at": "2026-12-28T03:51:12.639Z",
+          "text": "{\"rules\":[{\"uid\":\"consumer-lag\",\"title\":\"Consumer lag high\",\"state\":\"firing\",\"health\":\"ok\",\"folder_uid\":\"fg8lmz18u1eyoa\",\"rule_group\":\"pipeline\",\"for\":\"30s\",\"last_evaluation\":\"2026-12-28T03:51:10Z\",\"labels\":{\"pipeline\":\"orders\",\"severity\":\"warning\"},\"annotations\":{\"description\":\"More than 300 messages have been waiting for at least 30 seconds.\",\"summary\":\"The order-writer consumer group is falling behind on topic orders.\"}}],\"truncated\":false}",
+          "isError": false
+        },
+        {
+          "id": "R3",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (consumergroup, topic) (kafka_consumergroup_lag)",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T03:51:15.365Z",
+          "text": "{\"data\":[{\"metric\":{\"consumergroup\":\"order-writer\",\"topic\":\"orders\"},\"values\":[[1798429500,\"10\"],[1798429800,\"0\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28consumergroup%2C+topic%29+%28kafka_consumergroup_lag%29%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R4",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (consumergroup, topic) (rate(kafka_consumergroup_current_offset_sum[5m]))",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T03:51:15.365Z",
+          "text": "{\"data\":[{\"metric\":{\"consumergroup\":\"order-writer\",\"topic\":\"orders\"},\"values\":[[1798429500,\"3.394291\"],[1798429800,\"19.35573536540306\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28consumergroup%2C+topic%29+%28rate%28kafka_consumergroup_current_offset_sum%5B5m%5D%29%29%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R5",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (topic) (rate(kafka_topic_partition_current_offset[5m]))",
+            "queryType": "range",
+            "startTime": "now-2h",
+            "endTime": "now",
+            "stepSeconds": 300
+          },
+          "at": "2026-12-28T03:51:15.365Z",
+          "text": "{\"data\":[{\"metric\":{\"topic\":\"orders\"},\"values\":[[1798429500,\"3.710706666666667\"],[1798429800,\"19.321837405043336\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28topic%29+%28rate%28kafka_topic_partition_current_offset%5B5m%5D%29%29%22%2C%22interval%22%3A%22300s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-2h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R6",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(kafka_consumergroup_lag{consumergroup=\"order-writer\",topic=\"orders\"})",
+            "queryType": "range",
+            "startTime": "now-45m",
+            "endTime": "now",
+            "stepSeconds": 120
+          },
+          "at": "2026-12-28T03:51:18.675Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798429560,\"10\"],[1798429680,\"5\"],[1798429800,\"0\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28kafka_consumergroup_lag%7Bconsumergroup%3D%5C%22order-writer%5C%22%2Ctopic%3D%5C%22orders%5C%22%7D%29%22%2C%22interval%22%3A%22120s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-45m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R7",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(kafka_topic_partition_current_offset{topic=\"orders\"}[2m]))",
+            "queryType": "range",
+            "startTime": "now-45m",
+            "endTime": "now",
+            "stepSeconds": 120
+          },
+          "at": "2026-12-28T03:51:18.675Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798429560,\"19.193199782608694\"],[1798429680,\"19.30401210413732\"],[1798429800,\"19.30384424754137\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28kafka_topic_partition_current_offset%7Btopic%3D%5C%22orders%5C%22%7D%5B2m%5D%29%29%22%2C%22interval%22%3A%22120s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-45m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R8",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{pipeline=\"orders\"} |~ \"(?i)error|warn|timeout|fail\"",
+            "startRfc3339": "now-45m",
+            "limit": 20
+          },
+          "at": "2026-12-28T03:51:18.675Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_streams\",\"summary\":\"The stream selector matches no logs in this range.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check labels with list_loki_label_names and list_loki_label_values.\"],\"debug\":{\"timeRange\":\"2026-12-28T03:06:18Z to 2026-12-28T03:51:18Z\"}},\"metadata\":{\"linesReturned\":0,\"maxLinesAllowed\":20,\"resultsTruncated\":false,\"totalLinesScanned\":0,\"startTime\":\"now-45m\",\"endTime\":\"2026-12-28T03:51:18Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R9",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "kafka_consumergroup_lag{consumergroup=\"order-writer\",topic=\"orders\"}",
+            "queryType": "range",
+            "startTime": "now-15m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T03:51:21.783Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"kafka_consumergroup_lag\",\"consumergroup\":\"order-writer\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\",\"partition\":\"0\",\"topic\":\"orders\"},\"values\":[[1798429500,\"3\"],[1798429560,\"1\"],[1798429620,\"4\"],[1798429680,\"1\"],[1798429740,\"2\"],[1798429800,\"0\"],[1798429860,\"325\"]]},{\"metric\":{\"__name__\":\"kafka_consumergroup_lag\",\"consumergroup\":\"order-writer\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\",\"partition\":\"1\",\"topic\":\"orders\"},\"values\":[[1798429500,\"3\"],[1798429560,\"4\"],[1798429620,\"2\"],[1798429680,\"2\"],[1798429740,\"1\"],[1798429800,\"0\"],[1798429860,\"339\"]]},{\"metric\":{\"__name__\":\"kafka_consumergroup_lag\",\"consumergroup\":\"order-writer\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\",\"partition\":\"2\",\"topic\":\"orders\"},\"values\":[[1798429500,\"4\"],[1798429560,\"5\"],[1798429620,\"4\"],[1798429680,\"2\"],[1798429740,\"2\"],[1798429800,\"0\"],[1798429860,\"310\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kafka_consumergroup_lag%7Bconsumergroup%3D%5C%22order-writer%5C%22%2Ctopic%3D%5C%22orders%5C%22%7D%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-15m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R10",
+          "tool": "list_loki_label_values",
+          "args": {
+            "labelName": "app",
+            "startRfc3339": "now-3h"
+          },
+          "at": "2026-12-28T03:51:21.784Z",
+          "text": "[]",
+          "isError": false
+        },
+        {
+          "id": "R11",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(kafka_consumergroup_current_offset{consumergroup=\"order-writer\",topic=\"orders\"}[1m]))",
+            "queryType": "range",
+            "startTime": "now-10m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T03:51:25.434Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798429500,\"16.971455000000002\"],[1798429560,\"19.363636363636363\"],[1798429620,\"19.272727272727273\"],[1798429680,\"19.272026471764665\"],[1798429740,\"19.362580222896934\"],[1798429800,\"19.363636363636363\"],[1798429860,\"1.745486281568756\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28kafka_consumergroup_current_offset%7Bconsumergroup%3D%5C%22order-writer%5C%22%2Ctopic%3D%5C%22orders%5C%22%7D%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-10m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R12",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "kafka_consumergroup_members{consumergroup=\"order-writer\"}",
+            "queryType": "range",
+            "startTime": "now-10m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T03:51:25.434Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"kafka_consumergroup_members\",\"consumergroup\":\"order-writer\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\"},\"values\":[[1798429500,\"1\"],[1798429560,\"1\"],[1798429620,\"1\"],[1798429680,\"1\"],[1798429740,\"1\"],[1798429800,\"1\"],[1798429860,\"1\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kafka_consumergroup_members%7Bconsumergroup%3D%5C%22order-writer%5C%22%7D%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-10m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R13",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(kafka_topic_partition_current_offset{topic=\"orders\"}[1m]))",
+            "queryType": "range",
+            "startTime": "now-10m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T03:51:25.434Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798429500,\"19.049120000000002\"],[1798429560,\"19.363636363636363\"],[1798429620,\"19.363636363636363\"],[1798429680,\"19.272026471764665\"],[1798429740,\"19.271676090395072\"],[1798429800,\"19.272727272727273\"],[1798429860,\"19.363988436153384\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28kafka_topic_partition_current_offset%7Btopic%3D%5C%22orders%5C%22%7D%5B1m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-10m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R14",
+          "tool": "list_loki_label_names",
+          "args": {
+            "startRfc3339": "now-1h"
+          },
+          "at": "2026-12-28T03:51:27.980Z",
+          "text": "[\"service\",\"service_name\"]",
+          "isError": false
+        },
+        {
+          "id": "R15",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "nodejs_eventloop_lag_seconds",
+            "queryType": "range",
+            "startTime": "now-10m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T03:51:27.980Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"nodejs_eventloop_lag_seconds\",\"instance\":\"consumer:9100\",\"job\":\"consumer\"},\"values\":[[1798429500,\"0.004042916\"],[1798429560,\"0.003481375\"],[1798429620,\"0.002711417\"],[1798429680,\"0.001515416\"],[1798429740,\"0.001554041\"],[1798429800,\"0.001735709\"],[1798429860,\"0.002286792\"]]},{\"metric\":{\"__name__\":\"nodejs_eventloop_lag_seconds\",\"instance\":\"producer:9100\",\"job\":\"producer\"},\"values\":[[1798429500,\"0.002039875\"],[1798429560,\"0.00181125\"],[1798429620,\"0.001611667\"],[1798429680,\"0.001257917\"],[1798429740,\"0.001630875\"],[1798429800,\"0.003205542\"],[1798429860,\"0.001657583\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22nodejs_eventloop_lag_seconds%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-10m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R16",
+          "tool": "list_loki_label_values",
+          "args": {
+            "labelName": "service",
+            "startRfc3339": "now-1h"
+          },
+          "at": "2026-12-28T03:51:30.312Z",
+          "text": "[\"consumer\",\"kafka\",\"postgres\",\"producer\"]",
+          "isError": false
+        },
+        {
+          "id": "R17",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "up{job=\"consumer\"}",
+            "queryType": "range",
+            "startTime": "now-10m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T03:51:30.312Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"up\",\"instance\":\"consumer:9100\",\"job\":\"consumer\"},\"values\":[[1798429500,\"1\"],[1798429560,\"1\"],[1798429620,\"1\"],[1798429680,\"1\"],[1798429740,\"1\"],[1798429800,\"1\"],[1798429860,\"1\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22up%7Bjob%3D%5C%22consumer%5C%22%7D%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-10m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R18",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{service=\"consumer\"}",
+            "startRfc3339": "now-10m",
+            "limit": 40
+          },
+          "at": "2026-12-28T03:51:32.205Z",
+          "text": "{\"data\":[{\"timestamp\":\"1798429891342158252\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T03:51:31.341Z\\\",\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"orders stored\\\",\\\"count\\\":0,\\\"seconds\\\":15,\\\"avgEnrichMs\\\":null,\\\"avgStoreMs\\\":null}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429890436113543\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T03:51:30.435Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"report failed\\\",\\\"error\\\":\\\"timeout exceeded when trying to connect\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798429889434036917\",\"line\":\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434035709\",\"line\":\"  timestamp: 1798429889433\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434034626\",\"line\":\"  fac: 'BINDING',\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434033501\",\"line\":\"  name: 'rdkafka#consumer-1',\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434032209\",\"line\":\"    '    at async Promise.allSettled (index 0). The same message may be reprocessed.',\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434030876\",\"line\":\"    '    at async withWriteLock (/app/node_modules/@confluentinc/kafka-javascript/lib/kafkajs/_common.js:1013:16)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434029542\",\"line\":\"    '    at async /app/node_modules/@confluentinc/kafka-javascript/lib/kafkajs/_consumer.js:1992:11\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434028334\",\"line\":\"    '    at async Promise.allSettled (index 0)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434027001\",\"line\":\"    '    at async #worker (/app/node_modules/@confluentinc/kafka-javascript/lib/kafkajs/_consumer.js:1853:17)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434025667\",\"line\":\"    '    at async #messageProcessor (/app/node_modules/@confluentinc/kafka-javascript/lib/kafkajs/_consumer.js:1654:7)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434024376\",\"line\":\"    '    at async Object.eachMessage (file:///app/src/consumer.ts:100:7)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434023167\",\"line\":\"    '    at async timed (file:///app/src/consumer.ts:75:12)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434021709\",\"line\":\"    '    at async store (file:///app/src/consumer.ts:63:3)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434020126\",\"line\":\"    '    at /app/node_modules/pg-pool/index.js:45:11\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889434017376\",\"line\":\"  message: 'Consumer encountered error while processing message. Error details: Error: timeout exceeded when trying to connect: Error: timeout exceeded when trying to connect\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798429889433999417\",\"line\":\"{\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429889433721459\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T03:51:29.433Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"order failed\\\",\\\"partition\\\":1,\\\"offset\\\":\\\"2594\\\",\\\"stage\\\":\\\"store\\\",\\\"error\\\":\\\"timeout exceeded when trying to connect\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798429888436556084\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T03:51:28.436Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"report failed\\\",\\\"error\\\":\\\"timeout exceeded when trying to connect\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798429886433763430\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T03:51:26.433Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"report failed\\\",\\\"error\\\":\\\"timeout exceeded when trying to connect\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798429884433223846\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T03:51:24.433Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"report failed\\\",\\\"error\\\":\\\"timeout exceeded when trying to connect\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798429884427851971\",\"line\":\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427851304\",\"line\":\"  timestamp: 1798429884427\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427850596\",\"line\":\"  fac: 'BINDING',\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427849804\",\"line\":\"  name: 'rdkafka#consumer-1',\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427844221\",\"line\":\"    '    at async Promise.allSettled (index 0). The same message may be reprocessed.',\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427843429\",\"line\":\"    '    at async withWriteLock (/app/node_modules/@confluentinc/kafka-javascript/lib/kafkajs/_common.js:1013:16)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427842596\",\"line\":\"    '    at async /app/node_modules/@confluentinc/kafka-javascript/lib/kafkajs/_consumer.js:1992:11\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427841846\",\"line\":\"    '    at async Promise.allSettled (index 0)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427840804\",\"line\":\"    '    at async #worker (/app/node_modules/@confluentinc/kafka-javascript/lib/kafkajs/_consumer.js:1853:17)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427839971\",\"line\":\"    '    at async #messageProcessor (/app/node_modules/@confluentinc/kafka-javascript/lib/kafkajs/_consumer.js:1654:7)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427839138\",\"line\":\"    '    at async Object.eachMessage (file:///app/src/consumer.ts:100:7)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427838013\",\"line\":\"    '    at async timed (file:///app/src/consumer.ts:75:12)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427837263\",\"line\":\"    '    at async store (file:///app/src/consumer.ts:63:3)\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427836513\",\"line\":\"    '    at /app/node_modules/pg-pool/index.js:45:11\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427835388\",\"line\":\"  message: 'Consumer encountered error while processing message. Error details: Error: timeout exceeded when trying to connect: Error: timeout exceeded when trying to connect\\\\n' +\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798429884427833596\",\"line\":\"{\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429884427763471\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T03:51:24.427Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"order failed\\\",\\\"partition\\\":0,\\\"offset\\\":\\\"2250\\\",\\\"stage\\\":\\\"store\\\",\\\"error\\\":\\\"timeout exceeded when trying to connect\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}},{\"timestamp\":\"1798429882431579345\",\"line\":\"{\\\"ts\\\":\\\"2026-12-28T03:51:22.431Z\\\",\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"report failed\\\",\\\"error\\\":\\\"timeout exceeded when trying to connect\\\"}\",\"labels\":{\"service\":\"consumer\",\"service_name\":\"consumer\"},\"structuredMetadata\":{\"detected_level\":\"error\"}}],\"metadata\":{\"linesReturned\":40,\"maxLinesAllowed\":40,\"resultsTruncated\":true,\"totalLinesScanned\":309,\"startTime\":\"now-10m\",\"endTime\":\"2026-12-28T03:51:32Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R19",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{service=~\"postgres|kafka\"}",
+            "startRfc3339": "now-10m",
+            "limit": 30
+          },
+          "at": "2026-12-28T03:51:32.206Z",
+          "text": "{\"data\":[{\"timestamp\":\"1798429751698637132\",\"line\":\"2026-12-28 03:49:11.698 UTC [75] LOG:  checkpoint complete: wrote 162 buffers (1.0%), wrote 6 SLRU buffers; 1 WAL file(s) added, 0 removed, 0 recycled; write=16.520 s, sync=0.004 s, total=16.543 s; sync files=23, longest=0.001 s, average=0.001 s; distance=2446 kB, estimate=2446 kB; lsn=0/1E78F48, redo lsn=0/1E30830\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429735156141763\",\"line\":\"2026-12-28 03:48:55.156 UTC [75] LOG:  checkpoint starting: time\",\"labels\":{\"service\":\"postgres\",\"service_name\":\"postgres\"},\"structuredMetadata\":{\"detected_level\":\"unknown\"}},{\"timestamp\":\"1798429444179126461\",\"line\":\"[2026-12-28 03:44:04,179] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=46] Assignment received from leader rdkafka-c3968383-10ba-46c2-9cd7-bc815387b4ca for group order-writer for generation 1. The group has 1 members, 0 of which are static. (org.apache.kafka.coordinator.group.GroupMetadataManager)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429444177372086\",\"line\":\"[2026-12-28 03:44:04,177] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=46] Stabilized group order-writer generation 1 with 1 members. (org.apache.kafka.coordinator.group.GroupMetadataManager)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429444174787586\",\"line\":\"[2026-12-28 03:44:04,174] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=46] Preparing to rebalance group order-writer in state PreparingRebalance with old generation 0 (reason: Adding new member rdkafka-c3968383-10ba-46c2-9cd7-bc815387b4ca with group instance id null; client reason: not provided). (org.apache.kafka.coordinator.group.GroupMetadataManager)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429444173797795\",\"line\":\"[2026-12-28 03:44:04,173] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=46] Pending dynamic member with id rdkafka-c3968383-10ba-46c2-9cd7-bc815387b4ca joins group order-writer in Empty state. Adding to the group now. (org.apache.kafka.coordinator.group.GroupMetadataManager)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429444167573670\",\"line\":\"[2026-12-28 03:44:04,167] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=46] Dynamic member with unknown member id joins group order-writer in Empty state. Created a new member id rdkafka-c3968383-10ba-46c2-9cd7-bc815387b4ca and requesting the member to rejoin with this id. (org.apache.kafka.coordinator.group.GroupMetadataManager)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441371618543\",\"line\":\"[2026-12-28 03:44:01,371] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-29 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370624418\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-23 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370575002\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-38 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370574043\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-10 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370573043\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-27 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370572043\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-12 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370570918\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-31 with epoch 0 in 1ms where 1ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370566960\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-2 with epoch 0 in 1ms where 1ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370565960\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-37 with epoch 0 in 1ms where 1ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370562460\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-11 with epoch 0 in 1ms where 1ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370561460\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-20 with epoch 0 in 1ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370560210\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-6 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370558877\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-32 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370557627\",\"line\":\"[2026-12-28 03:44:01,370] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-40 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370554835\",\"line\":\"[2026-12-28 03:44:01,369] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-35 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370522585\",\"line\":\"[2026-12-28 03:44:01,369] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-41 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370101168\",\"line\":\"[2026-12-28 03:44:01,369] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-16 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370099293\",\"line\":\"[2026-12-28 03:44:01,369] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-14 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370097252\",\"line\":\"[2026-12-28 03:44:01,369] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-8 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370090460\",\"line\":\"[2026-12-28 03:44:01,369] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-33 with epoch 0 in 1ms where 1ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370088335\",\"line\":\"[2026-12-28 03:44:01,369] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-36 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to 0 bytes. (org.apache.kafka.coordinator.common.runtime.CoordinatorRuntime)\",\"labels\":{\"service\":\"kafka\",\"service_name\":\"kafka\"},\"structuredMetadata\":{\"detected_level\":\"info\"}},{\"timestamp\":\"1798429441370085335\",\"line\":\"[2026-12-28 03:44:01,369] INFO [GroupCoordinator id=1] Finished loading of metadata from __consumer_offsets-22 with epoch 0 in 0ms where 0ms was spent in the scheduler. Loaded 0 records which total to \n[cut off: numbers from a cut-off result cannot be cited, so narrow the query]",
+          "isError": false
+        },
+        {
+          "id": "R20",
+          "tool": "list_prometheus_metric_names",
+          "args": {
+            "regex": "(pg_|pool|postgres).*",
+            "limit": 40,
+            "startRfc3339": "now-1h"
+          },
+          "at": "2026-12-28T03:51:35.336Z",
+          "text": "[\"db_pool_connections\",\"db_pool_max_connections\"]",
+          "isError": false
+        },
+        {
+          "id": "R21",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "db_pool_connections",
+            "queryType": "range",
+            "startTime": "now-10m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T03:51:37.479Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"db_pool_connections\",\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"state\":\"idle\"},\"values\":[[1798429500,\"2\"],[1798429560,\"1\"],[1798429620,\"1\"],[1798429680,\"2\"],[1798429740,\"1\"],[1798429800,\"1\"],[1798429860,\"0\"]]},{\"metric\":{\"__name__\":\"db_pool_connections\",\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"state\":\"in_use\"},\"values\":[[1798429500,\"0\"],[1798429560,\"0\"],[1798429620,\"0\"],[1798429680,\"0\"],[1798429740,\"0\"],[1798429800,\"0\"],[1798429860,\"5\"]]},{\"metric\":{\"__name__\":\"db_pool_connections\",\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"state\":\"waiting\"},\"values\":[[1798429500,\"0\"],[1798429560,\"0\"],[1798429620,\"0\"],[1798429680,\"0\"],[1798429740,\"0\"],[1798429800,\"0\"],[1798429860,\"3\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22db_pool_connections%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-10m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R22",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "db_pool_max_connections",
+            "queryType": "range",
+            "startTime": "now-10m",
+            "endTime": "now",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T03:51:37.479Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"db_pool_max_connections\",\"instance\":\"consumer:9100\",\"job\":\"consumer\"},\"values\":[[1798429500,\"5\"],[1798429560,\"5\"],[1798429620,\"5\"],[1798429680,\"5\"],[1798429740,\"5\"],[1798429800,\"5\"],[1798429860,\"5\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22db_pool_max_connections%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-10m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        }
+      ],
+      "rejections": [],
+      "report": {
+        "cause": "db_pool_exhausted",
+        "confidence": "medium",
+        "affected": "Consumer group order-writer on topic orders (3 partitions, 0/1/2), consumer service \"consumer\" and its Postgres connection pool (max 5).",
+        "since": "2026-12-28T03:51:00Z (lag jumped from 0 at 03:50:00 to 325/339/310 per partition at 03:51:00)",
+        "explanation": "Consumer throughput collapsed at about 03:51 while the producer kept writing at about 19 msg/s. The per-partition lag went from 0 to 325, 339 and 310 in one sample, and the summed lag of 974 matches the alert value. At the same moment the consumer's DB pool shows 5 connections in use out of a max of 5, with 3 requests waiting, where it had 0 in use before. The consumer logs show \"order failed\" at stage \"store\" and repeated \"report failed\" errors, all with \"timeout exceeded when trying to connect\", which is the pool acquisition timeout. The consumer process is up (up=1, one group member, event-loop lag normal), so this is not a crash or a Kafka outage. The Postgres log shows a slow checkpoint (write=16.520 s) at 03:49, which may have slowed queries and held connections, but I did not confirm that link. I did not find a DB refusal, so the pool being saturated fits better than db_unavailable.",
+        "evidence": [
+          {
+            "resultId": "R21",
+            "supportsCause": true,
+            "statement": "db_pool_connections state in_use reached 5 at 03:51:00 (value at the last sample), while it was 0 in all earlier samples, and waiting rose to 3.",
+            "number": 5
+          },
+          {
+            "resultId": "R22",
+            "supportsCause": true,
+            "statement": "db_pool_max_connections is 5, so the pool was fully used at the time of the stall.",
+            "number": 5
+          },
+          {
+            "resultId": "R11",
+            "supportsCause": true,
+            "statement": "Consumer offset rate fell to 1.745486281568756 in the last minute, down from about 19.36 in the minutes before, while the producer kept going.",
+            "number": 1.745486281568756
+          },
+          {
+            "resultId": "R9",
+            "supportsCause": true,
+            "statement": "Lag on partition 0 jumped from 0 to 325 at 03:51:00.",
+            "number": 325
+          },
+          {
+            "resultId": "R18",
+            "supportsCause": true,
+            "statement": "consumer log: \"msg\":\"order failed\",\"partition\":1,\"offset\":\"2594\",\"stage\":\"store\",\"error\":\"timeout exceeded when trying to connect\""
+          },
+          {
+            "resultId": "R18",
+            "supportsCause": true,
+            "statement": "consumer log: \"msg\":\"report failed\",\"error\":\"timeout exceeded when trying to connect\""
+          },
+          {
+            "resultId": "R17",
+            "supportsCause": true,
+            "statement": "up{job=\"consumer\"} stayed at 1, so the consumer process was running throughout.",
+            "number": 1
+          },
+          {
+            "resultId": "R15",
+            "supportsCause": false,
+            "statement": "Consumer event-loop lag stayed around 0.002 s, so the process itself was not blocked.",
+            "number": 0.002286792
+          },
+          {
+            "resultId": "R19",
+            "supportsCause": true,
+            "statement": "Postgres log shows a slow checkpoint completing in 16.543 s at 03:49, a possible source of DB slowness that could hold connections."
+          },
+          {
+            "resultId": "R12",
+            "supportsCause": false,
+            "statement": "kafka_consumergroup_members stayed at 1, so no rebalance or member loss occurred.",
+            "number": 1
+          },
+          {
+            "resultId": "R13",
+            "supportsCause": false,
+            "statement": "Producer rate stayed at about 19.36 msg/s, so there was no traffic increase.",
+            "number": 19.363988436153384
+          }
+        ],
+        "rejected": [
+          {
+            "hypothesis": "traffic_increase",
+            "reason": "Topic produce rate stayed at about 19.3 msg/s before and after 03:51, so incoming volume did not grow. The consumer rate fell, not the producer rate."
+          },
+          {
+            "hypothesis": "producer_stopped",
+            "reason": "Producer rate stayed at about 19.36 msg/s through 03:51, so data kept arriving."
+          },
+          {
+            "hypothesis": "consumer_down",
+            "reason": "up{job=\"consumer\"} stayed at 1, the group still had 1 member, and the consumer logs show it actively processing and failing, not exiting."
+          },
+          {
+            "hypothesis": "slow_processing (CPU or event loop)",
+            "reason": "Event-loop lag stayed around 0.002 s. The failures are connection timeouts at the store stage, not slow in-process work."
+          },
+          {
+            "hypothesis": "poison_message",
+            "reason": "The failures are spread across partitions 0 and 1 with timeout errors, not one repeating bad message. The error is a connection timeout, not a data error."
+          },
+          {
+            "hypothesis": "broker_unavailable",
+            "reason": "Kafka consumer group is stable (one member, no rebalance). Consumer errors are about Postgres connections, not Kafka."
+          },
+          {
+            "hypothesis": "db_unavailable",
+            "reason": "Connections are being established (in_use reached 5) and the Postgres log shows normal activity. There was no connection-refused error, only pool timeouts. Not fully ruled out, since the slow checkpoint could point to DB I/O stress."
+          },
+          {
+            "hypothesis": "transient_spike",
+            "reason": "Lag was still rising at the end of the window (waiting 3, in_use 5), and the consumer rate was still about 1.7 msg/s, so it had not drained yet."
+          }
+        ],
+        "nextStep": "Check Postgres for long-running or locked queries and the connection count at 03:50-03:51 (pg_stat_activity, idle-in-transaction sessions), and check whether the consumer's store() holds connections too long. Consider raising the pool max or fixing the slow query, then watch whether the waiting count drops to 0."
+      },
+      "checked": [
+        {
+          "resultId": "R21",
+          "supportsCause": true,
+          "statement": "db_pool_connections state in_use reached 5 at 03:51:00 (value at the last sample), while it was 0 in all earlier samples, and waiting rose to 3.",
+          "number": 5,
+          "ok": true
+        },
+        {
+          "resultId": "R22",
+          "supportsCause": true,
+          "statement": "db_pool_max_connections is 5, so the pool was fully used at the time of the stall.",
+          "number": 5,
+          "ok": true
+        },
+        {
+          "resultId": "R11",
+          "supportsCause": true,
+          "statement": "Consumer offset rate fell to 1.745486281568756 in the last minute, down from about 19.36 in the minutes before, while the producer kept going.",
+          "number": 1.745486281568756,
+          "ok": true
+        },
+        {
+          "resultId": "R9",
+          "supportsCause": true,
+          "statement": "Lag on partition 0 jumped from 0 to 325 at 03:51:00.",
+          "number": 325,
+          "ok": true
+        },
+        {
+          "resultId": "R18",
+          "supportsCause": true,
+          "statement": "consumer log: \"msg\":\"order failed\",\"partition\":1,\"offset\":\"2594\",\"stage\":\"store\",\"error\":\"timeout exceeded when trying to connect\"",
+          "ok": false,
+          "problem": "has neither a number nor a quote"
+        },
+        {
+          "resultId": "R18",
+          "supportsCause": true,
+          "statement": "consumer log: \"msg\":\"report failed\",\"error\":\"timeout exceeded when trying to connect\"",
+          "ok": false,
+          "problem": "has neither a number nor a quote"
+        },
+        {
+          "resultId": "R17",
+          "supportsCause": true,
+          "statement": "up{job=\"consumer\"} stayed at 1, so the consumer process was running throughout.",
+          "number": 1,
+          "ok": true
+        },
+        {
+          "resultId": "R15",
+          "supportsCause": false,
+          "statement": "Consumer event-loop lag stayed around 0.002 s, so the process itself was not blocked.",
+          "number": 0.002286792,
+          "ok": true
+        },
+        {
+          "resultId": "R19",
+          "supportsCause": true,
+          "statement": "Postgres log shows a slow checkpoint completing in 16.543 s at 03:49, a possible source of DB slowness that could hold connections.",
+          "ok": false,
+          "problem": "has neither a number nor a quote"
+        },
+        {
+          "resultId": "R12",
+          "supportsCause": false,
+          "statement": "kafka_consumergroup_members stayed at 1, so no rebalance or member loss occurred.",
+          "number": 1,
+          "ok": true
+        },
+        {
+          "resultId": "R13",
+          "supportsCause": false,
+          "statement": "Producer rate stayed at about 19.36 msg/s, so there was no traffic increase.",
+          "number": 19.363988436153384,
+          "ok": true
+        }
+      ],
+      "seconds": 38.39,
+      "cause": "db_pool_exhausted",
+      "downgraded": false
+    },
+    "issue": {
+      "title": "[triage] Consumer lag high: db_pool_exhausted",
+      "body": "## Assessment\n\n**Most likely cause: `db_pool_exhausted`** (confidence: medium)\n\nConsumer throughput collapsed at about 03:51 while the producer kept writing at about 19 msg/s. The per-partition lag went from 0 to 325, 339 and 310 in one sample, and the summed lag of 974 matches the alert value. At the same moment the consumer's DB pool shows 5 connections in use out of a max of 5, with 3 requests waiting, where it had 0 in use before. The consumer logs show \"order failed\" at stage \"store\" and repeated \"report failed\" errors, all with \"timeout exceeded when trying to connect\", which is the pool acquisition timeout. The consumer process is up (up=1, one group member, event-loop lag normal), so this is not a crash or a Kafka outage. The Postgres log shows a slow checkpoint (write=16.520 s) at 03:49, which may have slowed queries and held connections, but I did not confirm that link. I did not find a DB refusal, so the pool being saturated fits better than db\\_unavailable.\n\n_Only the items under Evidence were compared with the query results. All other text is the agent's own wording._\n\n## What is affected\n\n- Alert: Consumer lag high\n- Firing since: 2026-12-28T03:51:00Z\n- Affected: Consumer group order-writer on topic orders (3 partitions, 0/1/2), consumer service \"consumer\" and its Postgres connection pool (max 5).\n- Problem began, according to the agent: 2026-12-28T03:51:00Z (lag jumped from 0 at 03:50:00 to 325/339/310 per partition at 03:51:00)\n\n## Evidence\n\n**db\\_pool\\_connections state in\\_use reached 5 at 03:51:00 (value at the last sample), while it was 0 in all earlier samples, and waiting rose to 3.**\n\n```\nquery_prometheus: db_pool_connections\nvalue: 5\n```\n\nQueried at 2026-12-28T03:51:37.479Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22db_pool_connections%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798428960000%22%2C%22to%22%3A%221798429897479%22%7D%7D%7D)\n\n**db\\_pool\\_max\\_connections is 5, so the pool was fully used at the time of the stall.**\n\n```\nquery_prometheus: db_pool_max_connections\nvalue: 5\n```\n\nQueried at 2026-12-28T03:51:37.479Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22db_pool_max_connections%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798428960000%22%2C%22to%22%3A%221798429897479%22%7D%7D%7D)\n\n**Consumer offset rate fell to 1.745486281568756 in the last minute, down from about 19.36 in the minutes before, while the producer kept going.**\n\n```\nquery_prometheus: sum(rate(kafka_consumergroup_current_offset{consumergroup=\"order-writer\",topic=\"orders\"}[1m]))\nvalue: 1.745486281568756\n```\n\nQueried at 2026-12-28T03:51:25.434Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum%28rate%28kafka_consumergroup_current_offset%7Bconsumergroup%3D%5C%22order-writer%5C%22%2Ctopic%3D%5C%22orders%5C%22%7D%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798428960000%22%2C%22to%22%3A%221798429885434%22%7D%7D%7D)\n\n**Lag on partition 0 jumped from 0 to 325 at 03:51:00.**\n\n```\nquery_prometheus: kafka_consumergroup_lag{consumergroup=\"order-writer\",topic=\"orders\"}\nvalue: 325\n```\n\nQueried at 2026-12-28T03:51:21.783Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22kafka_consumergroup_lag%7Bconsumergroup%3D%5C%22order-writer%5C%22%2Ctopic%3D%5C%22orders%5C%22%7D%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798428960000%22%2C%22to%22%3A%221798429881783%22%7D%7D%7D)\n\n**up{job=\"consumer\"} stayed at 1, so the consumer process was running throughout.**\n\n```\nquery_prometheus: up{job=\"consumer\"}\nvalue: 1\n```\n\nQueried at 2026-12-28T03:51:30.312Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22up%7Bjob%3D%5C%22consumer%5C%22%7D%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798428960000%22%2C%22to%22%3A%221798429890312%22%7D%7D%7D)\n\n**Consumer event-loop lag stayed around 0.002 s, so the process itself was not blocked.** (context)\n\n```\nquery_prometheus: nodejs_eventloop_lag_seconds\nvalue: 0.002286792\n```\n\nQueried at 2026-12-28T03:51:27.980Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22nodejs_eventloop_lag_seconds%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798428960000%22%2C%22to%22%3A%221798429887980%22%7D%7D%7D)\n\n**kafka\\_consumergroup\\_members stayed at 1, so no rebalance or member loss occurred.** (context)\n\n```\nquery_prometheus: kafka_consumergroup_members{consumergroup=\"order-writer\"}\nvalue: 1\n```\n\nQueried at 2026-12-28T03:51:25.434Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22kafka_consumergroup_members%7Bconsumergroup%3D%5C%22order-writer%5C%22%7D%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798428960000%22%2C%22to%22%3A%221798429885434%22%7D%7D%7D)\n\n**Producer rate stayed at about 19.36 msg/s, so there was no traffic increase.** (context)\n\n```\nquery_prometheus: sum(rate(kafka_topic_partition_current_offset{topic=\"orders\"}[1m]))\nvalue: 19.363988436153384\n```\n\nQueried at 2026-12-28T03:51:25.434Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum%28rate%28kafka_topic_partition_current_offset%7Btopic%3D%5C%22orders%5C%22%7D%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798428960000%22%2C%22to%22%3A%221798429885434%22%7D%7D%7D)\n\n_3 cited item(s) did not match the query results and were left out._\n\n## Rejected hypotheses\n\n- **traffic\\_increase**: Topic produce rate stayed at about 19.3 msg/s before and after 03:51, so incoming volume did not grow. The consumer rate fell, not the producer rate.\n- **producer\\_stopped**: Producer rate stayed at about 19.36 msg/s through 03:51, so data kept arriving.\n- **consumer\\_down**: up{job=\"consumer\"} stayed at 1, the group still had 1 member, and the consumer logs show it actively processing and failing, not exiting.\n- **slow\\_processing (CPU or event loop)**: Event-loop lag stayed around 0.002 s. The failures are connection timeouts at the store stage, not slow in-process work.\n- **poison\\_message**: The failures are spread across partitions 0 and 1 with timeout errors, not one repeating bad message. The error is a connection timeout, not a data error.\n- **broker\\_unavailable**: Kafka consumer group is stable (one member, no rebalance). Consumer errors are about Postgres connections, not Kafka.\n- **db\\_unavailable**: Connections are being established (in\\_use reached 5) and the Postgres log shows normal activity. There was no connection-refused error, only pool timeouts. Not fully ruled out, since the slow checkpoint could point to DB I/O stress.\n- **transient\\_spike**: Lag was still rising at the end of the window (waiting 3, in\\_use 5), and the consumer rate was still about 1.7 msg/s, so it had not drained yet.\n\n## Suggested next step\n\nCheck Postgres for long-running or locked queries and the connection count at 03:50-03:51 (pg\\_stat\\_activity, idle-in-transaction sessions), and check whether the consumer's store() holds connections too long. Consider raising the pool max or fixing the slow query, then watch whether the waiting count drops to 0.\n\n---\n\n_Filed by probable-cause, an automated read-only triage agent. Check before acting. Run `20261228035110-8d8b6115`, claude-haiku-5-5, 11 steps, 22 tool calls, 38 s, $0.0087._"
+    }
+  },
+  "reason": "db_pool_exhausted",
+  "baseline": {
+    "reason": "The alert shows about 974 messages waiting on the order-writer group with no sign of errors, restarts, or a stopped producer, so the consumer is running but not keeping pace. The most likely explanation is that per-message work has slowed, for example from slower validation, enrichment, or database writes, while its dependencies are otherwise healthy. Confirm by checking per-message processing time, database write latency, and whether incoming rate has risen.",
+    "cause": "slow_processing",
+    "usd": 0.00036510000000000004
+  }
+}

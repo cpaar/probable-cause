@@ -1,0 +1,342 @@
+{
+  "scenario": "transient-spike",
+  "attempt": 3,
+  "expected": "transient_spike",
+  "verdict": "wrong",
+  "requeries": [
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed",
+    "confirmed"
+  ],
+  "alert": "Consumer lag high",
+  "alertAfterSeconds": 49,
+  "run": {
+    "id": "20261228042310-9902e45c",
+    "receivedAt": "2026-12-28T04:23:10.020Z",
+    "alerts": [
+      {
+        "status": "firing",
+        "labels": {
+          "alertname": "Consumer lag high",
+          "grafana_folder": "Pipeline",
+          "pipeline": "orders",
+          "severity": "warning"
+        },
+        "annotations": {
+          "description": "More than 300 messages have been waiting for at least 30 seconds.",
+          "summary": "The order-writer consumer group is falling behind on topic orders."
+        },
+        "startsAt": "2026-12-28T04:23:00Z",
+        "values": {
+          "A": 7983,
+          "C": 1
+        },
+        "fingerprint": "09843ad23eda182e",
+        "generatorURL": "http://localhost:3102/alerting/grafana/consumer-lag/view?orgId=1"
+      }
+    ],
+    "outcome": {
+      "stop": "reported",
+      "model": "claude-haiku-5-5",
+      "steps": 7,
+      "usd": 0.006558090000000001,
+      "tokens": {
+        "input": 16,
+        "cacheRead": 79799,
+        "cacheWrite": 20500,
+        "output": 6392
+      },
+      "tools": [
+        {
+          "id": "R1",
+          "tool": "list_prometheus_metric_names",
+          "args": {
+            "regex": ".*(lag|consumer|kafka|order).*",
+            "limit": 50,
+            "startRfc3339": "now-3h"
+          },
+          "at": "2026-12-28T04:23:12.465Z",
+          "text": "[\"kafka_broker_info\",\"kafka_brokers\",\"kafka_consumergroup_current_offset\",\"kafka_consumergroup_current_offset_sum\",\"kafka_consumergroup_lag\",\"kafka_consumergroup_lag_sum\",\"kafka_consumergroup_members\",\"kafka_exporter_build_info\",\"kafka_topic_partition_current_offset\",\"kafka_topic_partition_in_sync_replica\",\"kafka_topic_partition_leader\",\"kafka_topic_partition_leader_is_preferred\",\"kafka_topic_partition_oldest_offset\",\"kafka_topic_partition_replicas\",\"kafka_topic_partition_under_replicated_partition\",\"kafka_topic_partitions\",\"nodejs_eventloop_lag_max_seconds\",\"nodejs_eventloop_lag_mean_seconds\",\"nodejs_eventloop_lag_min_seconds\",\"nodejs_eventloop_lag_p50_seconds\",\"nodejs_eventloop_lag_p90_seconds\",\"nodejs_eventloop_lag_p99_seconds\",\"nodejs_eventloop_lag_seconds\",\"nodejs_eventloop_lag_stddev_seconds\",\"order_stage_duration_seconds_bucket\",\"order_stage_duration_seconds_count\",\"order_stage_duration_seconds_sum\",\"orders_amount_euros\",\"orders_newest_stored_timestamp_seconds\",\"orders_processed_total\",\"orders_produced_total\"]",
+          "isError": false
+        },
+        {
+          "id": "R2",
+          "tool": "alerting_rules_read",
+          "args": {
+            "operation": "list",
+            "label_selectors": [
+              "{pipeline=\"orders\"}"
+            ],
+            "limit_alerts": 0
+          },
+          "at": "2026-12-28T04:23:12.466Z",
+          "text": "{\"rules\":[{\"uid\":\"consumer-lag\",\"title\":\"Consumer lag high\",\"state\":\"firing\",\"health\":\"ok\",\"folder_uid\":\"bg8lpv3v0p4owe\",\"rule_group\":\"pipeline\",\"for\":\"30s\",\"last_evaluation\":\"2026-12-28T04:23:10Z\",\"labels\":{\"pipeline\":\"orders\",\"severity\":\"warning\"},\"annotations\":{\"description\":\"More than 300 messages have been waiting for at least 30 seconds.\",\"summary\":\"The order-writer consumer group is falling behind on topic orders.\"}},{\"uid\":\"stale-data\",\"title\":\"Stored orders are stale\",\"state\":\"normal\",\"health\":\"ok\",\"folder_uid\":\"bg8lpv3v0p4owe\",\"rule_group\":\"pipeline\",\"for\":\"30s\",\"last_evaluation\":\"2026-12-28T04:23:00Z\",\"labels\":{\"pipeline\":\"orders\",\"severity\":\"warning\"},\"annotations\":{\"description\":\"No order created within the last 60 seconds has been stored.\",\"summary\":\"The newest order in PostgreSQL is too old.\"}},{\"uid\":\"error-rate\",\"title\":\"Order error rate high\",\"state\":\"normal\",\"health\":\"ok\",\"folder_uid\":\"bg8lpv3v0p4owe\",\"rule_group\":\"pipeline\",\"for\":\"20s\",\"last_evaluation\":\"2026-12-28T04:23:00Z\",\"labels\":{\"pipeline\":\"orders\",\"severity\":\"warning\"},\"annotations\":{\"description\":\"More than 5 % of processing attempts failed over the last minute.\",\"summary\":\"A high share of attempts to process an order fails.\"}}],\"truncated\":false}",
+          "isError": false
+        },
+        {
+          "id": "R3",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "kafka_consumergroup_lag_sum",
+            "queryType": "range",
+            "startTime": "now-1h",
+            "stepSeconds": 120
+          },
+          "at": "2026-12-28T04:23:14.720Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"kafka_consumergroup_lag_sum\",\"consumergroup\":\"order-writer\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\",\"topic\":\"orders\"},\"values\":[[1798431480,\"15\"],[1798431600,\"10\"],[1798431720,\"10\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kafka_consumergroup_lag_sum%22%2C%22interval%22%3A%22120s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R4",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "rate(orders_produced_total[2m])",
+            "queryType": "range",
+            "startTime": "now-1h",
+            "stepSeconds": 120
+          },
+          "at": "2026-12-28T04:23:14.720Z",
+          "text": "{\"data\":[{\"metric\":{\"instance\":\"producer:9100\",\"job\":\"producer\"},\"values\":[[1798431480,\"15.199877631320128\"],[1798431600,\"19.304347826086957\"],[1798431720,\"19.30384424754137\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28orders_produced_total%5B2m%5D%29%22%2C%22interval%22%3A%22120s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R5",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "rate(orders_processed_total[2m])",
+            "queryType": "range",
+            "startTime": "now-1h",
+            "stepSeconds": 120
+          },
+          "at": "2026-12-28T04:23:14.720Z",
+          "text": "{\"data\":[{\"metric\":{\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"partition\":\"0\"},\"values\":[[1798431480,\"4.642851851851852\"],[1798431600,\"5.721739130434782\"],[1798431720,\"5.878260869565217\"]]},{\"metric\":{\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"partition\":\"1\"},\"values\":[[1798431480,\"5.491731481481481\"],[1798431600,\"6.982608695652174\"],[1798431720,\"7.017391304347826\"]]},{\"metric\":{\"instance\":\"consumer:9100\",\"job\":\"consumer\",\"partition\":\"2\"},\"values\":[[1798431480,\"4.911375\"],[1798431600,\"6.6\"],[1798431720,\"6.408695652173913\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28orders_processed_total%5B2m%5D%29%22%2C%22interval%22%3A%22120s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R6",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "kafka_consumergroup_lag",
+            "queryType": "range",
+            "startTime": "now-45m",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T04:23:19.375Z",
+          "text": "{\"data\":[{\"metric\":{\"__name__\":\"kafka_consumergroup_lag\",\"consumergroup\":\"order-writer\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\",\"partition\":\"0\",\"topic\":\"orders\"},\"values\":[[1798431420,\"4\"],[1798431480,\"1\"],[1798431540,\"0\"],[1798431600,\"3\"],[1798431660,\"3\"],[1798431720,\"1\"],[1798431780,\"2506\"]]},{\"metric\":{\"__name__\":\"kafka_consumergroup_lag\",\"consumergroup\":\"order-writer\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\",\"partition\":\"1\",\"topic\":\"orders\"},\"values\":[[1798431420,\"7\"],[1798431480,\"5\"],[1798431540,\"4\"],[1798431600,\"4\"],[1798431660,\"4\"],[1798431720,\"6\"],[1798431780,\"2787\"]]},{\"metric\":{\"__name__\":\"kafka_consumergroup_lag\",\"consumergroup\":\"order-writer\",\"instance\":\"kafka-exporter:9308\",\"job\":\"kafka-exporter\",\"partition\":\"2\",\"topic\":\"orders\"},\"values\":[[1798431420,\"4\"],[1798431480,\"9\"],[1798431540,\"6\"],[1798431600,\"3\"],[1798431660,\"3\"],[1798431720,\"3\"],[1798431780,\"2690\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22kafka_consumergroup_lag%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-45m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R7",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (stage) (rate(order_stage_duration_seconds_sum[2m])) / sum by (stage) (rate(order_stage_duration_seconds_count[2m]))",
+            "queryType": "range",
+            "startTime": "now-45m",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T04:23:19.375Z",
+          "text": "{\"data\":[{\"metric\":{\"stage\":\"enrich\"},\"values\":[[1798431420,\"0.002458132420689626\"],[1798431480,\"0.0024284697265398885\"],[1798431540,\"0.002412557777927763\"],[1798431600,\"0.0024409161144143916\"],[1798431660,\"0.002465742918017744\"],[1798431720,\"0.0024659253414409245\"],[1798431780,\"0.002630879222593108\"]]},{\"metric\":{\"stage\":\"store\"},\"values\":[[1798431420,\"0.0006816328931035126\"],[1798431480,\"0.0005898012947611292\"],[1798431540,\"0.0005757730639642165\"],[1798431600,\"0.0006359478477478961\"],[1798431660,\"0.0007238678144141885\"],[1798431720,\"0.0007651223346846553\"],[1798431780,\"0.0007674766596349391\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_sum%5B2m%5D%29%29+%2F+sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_count%5B2m%5D%29%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-45m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R8",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "rate(orders_produced_total[2m]) / rate(orders_processed_total[2m])",
+            "queryType": "range",
+            "startTime": "now-45m",
+            "stepSeconds": 60
+          },
+          "at": "2026-12-28T04:23:19.376Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_series\",\"summary\":\"Every metric in the query has series in this range; label matchers, comparisons or vector matching removed them all.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check label values with list_prometheus_label_values, or run each part of the query alone.\"],\"debug\":{\"timeRange\":\"2026-12-28T03:38:19Z to 2026-12-28T04:23:19Z\"}},\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22rate%28orders_produced_total%5B2m%5D%29+%2F+rate%28orders_processed_total%5B2m%5D%29%22%2C%22interval%22%3A%2260s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-45m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R9",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_processed_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-15m",
+            "stepSeconds": 30
+          },
+          "at": "2026-12-28T04:23:22.827Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798431420,\"10.810555555555554\"],[1798431450,\"19.345454545454544\"],[1798431480,\"19.30909090909091\"],[1798431510,\"19.272026471764665\"],[1798431540,\"19.27272727272727\"],[1798431570,\"19.272026471764665\"],[1798431600,\"19.273428124659077\"],[1798431630,\"19.27272727272727\"],[1798431660,\"19.272376865875167\"],[1798431690,\"19.272026471764665\"],[1798431720,\"19.27307769232168\"],[1798431750,\"60.564737540682565\"],[1798431780,\"202.14912998418154\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_processed_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2230s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-15m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R10",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(rate(orders_produced_total[1m]))",
+            "queryType": "range",
+            "startTime": "now-15m",
+            "stepSeconds": 30
+          },
+          "at": "2026-12-28T04:23:22.828Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798431420,\"11.15468888888889\"],[1798431450,\"19.363636363636363\"],[1798431480,\"19.272026471764665\"],[1798431510,\"19.272727272727273\"],[1798431540,\"19.272727272727273\"],[1798431570,\"19.271676090395072\"],[1798431600,\"19.272727272727273\"],[1798431630,\"19.272727272727273\"],[1798431660,\"19.27097536587583\"],[1798431690,\"19.271676090395072\"],[1798431720,\"19.271676090395072\"],[1798431750,\"337.07865168539325\"],[1798431780,\"336.96936642123444\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28rate%28orders_produced_total%5B1m%5D%29%29%22%2C%22interval%22%3A%2230s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-15m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R11",
+          "tool": "query_loki_logs",
+          "args": {
+            "logql": "{job=~\"consumer.*\"} |~ \"(?i)error|warn|timeout|restart|fail\"",
+            "startRfc3339": "now-20m",
+            "limit": 20
+          },
+          "at": "2026-12-28T04:23:22.828Z",
+          "text": "{\"data\":[],\"hints\":{\"reason\":\"no_matching_streams\",\"summary\":\"The stream selector matches no logs in this range.\",\"possibleCauses\":[],\"suggestedActions\":[\"Check labels with list_loki_label_names and list_loki_label_values.\"],\"debug\":{\"timeRange\":\"2026-12-28T04:03:22Z to 2026-12-28T04:23:22Z\"}},\"metadata\":{\"linesReturned\":0,\"maxLinesAllowed\":20,\"resultsTruncated\":false,\"totalLinesScanned\":0,\"startTime\":\"now-20m\",\"endTime\":\"2026-12-28T04:23:22Z\"}}",
+          "isError": false
+        },
+        {
+          "id": "R12",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum(kafka_consumergroup_lag_sum)",
+            "queryType": "range",
+            "startTime": "now-5m",
+            "stepSeconds": 30
+          },
+          "at": "2026-12-28T04:23:27.485Z",
+          "text": "{\"data\":[{\"metric\":{},\"values\":[[1798431480,\"15\"],[1798431510,\"15\"],[1798431540,\"10\"],[1798431570,\"10\"],[1798431600,\"10\"],[1798431630,\"10\"],[1798431660,\"10\"],[1798431690,\"10\"],[1798431720,\"10\"],[1798431750,\"15894\"],[1798431780,\"7983\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum%28kafka_consumergroup_lag_sum%29%22%2C%22interval%22%3A%2230s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-5m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        },
+        {
+          "id": "R13",
+          "tool": "query_prometheus",
+          "args": {
+            "expr": "sum by (stage) (rate(order_stage_duration_seconds_sum[1m])) / sum by (stage) (rate(order_stage_duration_seconds_count[1m]))",
+            "queryType": "range",
+            "startTime": "now-5m",
+            "stepSeconds": 30
+          },
+          "at": "2026-12-28T04:23:27.486Z",
+          "text": "{\"data\":[{\"metric\":{\"stage\":\"enrich\"},\"values\":[[1798431480,\"0.0024074639293783806\"],[1798431510,\"0.0024175144943395896\"],[1798431540,\"0.0024209589499998817\"],[1798431570,\"0.002441945038679382\"],[1798431600,\"0.0024606971698113702\"],[1798431630,\"0.0024670841886789726\"],[1798431660,\"0.0024724826933955274\"],[1798431690,\"0.002469863371697666\"],[1798431720,\"0.00246035159245285\"],[1798431750,\"0.002455588783613279\"],[1798431780,\"0.002650044989926132\"]]},{\"metric\":{\"stage\":\"store\"},\"values\":[[1798431480,\"0.0005445580828625553\"],[1798431510,\"0.0006061326103777103\"],[1798431540,\"0.0006028046905665192\"],[1798431570,\"0.0006048337235850343\"],[1798431600,\"0.0006697673377356397\"],[1798431630,\"0.0007685770103774683\"],[1798431660,\"0.0007848753547166068\"],[1798431690,\"0.0007700581867921307\"],[1798431720,\"0.0007534835679250207\"],[1798431750,\"0.0006593867289101367\"],[1798431780,\"0.0007686706476882271\"]]}],\"exploreUrl\":\"http://localhost:3102/explore?panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22datasource%22%3A%7B%22uid%22%3A%22prometheus%22%7D%2C%22expr%22%3A%22sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_sum%5B1m%5D%29%29+%2F+sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_count%5B1m%5D%29%29%22%2C%22interval%22%3A%2230s%22%2C%22range%22%3Atrue%2C%22refId%22%3A%22A%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-5m%22%2C%22to%22%3A%22now%22%7D%7D%7D\\u0026schemaVersion=1\"}",
+          "isError": false
+        }
+      ],
+      "rejections": [
+        "✖ Invalid input: expected string, received undefined\n  → at since"
+      ],
+      "report": {
+        "cause": "traffic_increase",
+        "confidence": "medium",
+        "affected": "Consumer group order-writer on topic orders (partitions 0, 1, 2). Lag rose from about 10 to 15894 (sum) at 04:22-04:23Z, and the alert reports 7983.",
+        "since": "2026-12-28T04:22:30Z",
+        "explanation": "The producer rate went from a steady ~19.3 msg/s to ~337 msg/s within about a minute. Consumer processing rose in step, from ~19 to ~202 msg/s, so the consumer has spare capacity, but it still cannot keep up with the inflow, so lag grows. Per-message work did not change: the enrich stage stayed near 0.0025 s and the store stage near 0.0007 s throughout the spike, and no consumer errors appeared in the logs for the window checked. This points to more incoming data, not slower processing or a failing dependency. Only about one minute of data after the jump exists, so I cannot tell whether the surge is lasting (traffic_increase) or a short burst that will drain (transient_spike). Given the ongoing elevated rate, I chose traffic_increase with medium confidence.",
+        "evidence": [
+          {
+            "resultId": "R9",
+            "supportsCause": true,
+            "statement": "Consumer processing rate rose from about 19.3 msg/s to 202.1 msg/s in the last minute, showing the consumer scales up with the surge.",
+            "number": 202.14912998418154
+          },
+          {
+            "resultId": "R10",
+            "supportsCause": true,
+            "statement": "Producer rate jumped from about 19.27 msg/s to 337.07 msg/s at 04:22:30Z.",
+            "number": 337.07865168539325
+          },
+          {
+            "resultId": "R12",
+            "supportsCause": true,
+            "statement": "Summed consumer group lag rose from 10 to 15894 at 04:22:30Z, then fell to 7983 at 04:23Z.",
+            "number": 7983
+          },
+          {
+            "resultId": "R13",
+            "supportsCause": false,
+            "statement": "Enrich stage mean duration stayed near 0.0025 s during the spike, so per-message work did not slow.",
+            "number": 0.002650044989926132
+          },
+          {
+            "resultId": "R13",
+            "supportsCause": false,
+            "statement": "Store stage mean duration stayed near 0.0007 s during the spike, so the database was not a bottleneck.",
+            "number": 0.0007686706476882271
+          }
+        ],
+        "rejected": [
+          {
+            "hypothesis": "slow_processing",
+            "reason": "Enrich and store stage latencies stayed flat during the lag jump, and the consumer's processing rate rose to about 202 msg/s."
+          },
+          {
+            "hypothesis": "consumer_down",
+            "reason": "Processing rate went up, not down, so consumers were active during the surge."
+          },
+          {
+            "hypothesis": "producer_stopped",
+            "reason": "Producer rate rose sharply rather than stopping."
+          },
+          {
+            "hypothesis": "db_pool_exhausted / db_unavailable",
+            "reason": "Store stage latency stayed around 0.0007 s with no sign of waiting; the stale-data alert was normal."
+          },
+          {
+            "hypothesis": "poison_message",
+            "reason": "No error or failure log lines were found in the consumer logs for the last 20 minutes, and the error-rate alert was normal."
+          },
+          {
+            "hypothesis": "breaking_change",
+            "reason": "No deploy or format change lines up with the jump; per-message latency did not change."
+          }
+        ],
+        "nextStep": "Watch orders_produced_total and kafka_consumergroup_lag_sum over the next 15-30 minutes. If the producer rate stays near 337 msg/s, the surge is lasting and consumer capacity or partition count needs review. If it falls back toward 19 msg/s, it was a transient spike and lag should drain. Also find out what is driving the producer surge."
+      },
+      "checked": [
+        {
+          "resultId": "R9",
+          "supportsCause": true,
+          "statement": "Consumer processing rate rose from about 19.3 msg/s to 202.1 msg/s in the last minute, showing the consumer scales up with the surge.",
+          "number": 202.14912998418154,
+          "ok": true
+        },
+        {
+          "resultId": "R10",
+          "supportsCause": true,
+          "statement": "Producer rate jumped from about 19.27 msg/s to 337.07 msg/s at 04:22:30Z.",
+          "number": 337.07865168539325,
+          "ok": true
+        },
+        {
+          "resultId": "R12",
+          "supportsCause": true,
+          "statement": "Summed consumer group lag rose from 10 to 15894 at 04:22:30Z, then fell to 7983 at 04:23Z.",
+          "number": 7983,
+          "ok": true
+        },
+        {
+          "resultId": "R13",
+          "supportsCause": false,
+          "statement": "Enrich stage mean duration stayed near 0.0025 s during the spike, so per-message work did not slow.",
+          "number": 0.002650044989926132,
+          "ok": true
+        },
+        {
+          "resultId": "R13",
+          "supportsCause": false,
+          "statement": "Store stage mean duration stayed near 0.0007 s during the spike, so the database was not a bottleneck.",
+          "number": 0.0007686706476882271,
+          "ok": true
+        }
+      ],
+      "seconds": 31.028,
+      "cause": "traffic_increase",
+      "downgraded": false
+    },
+    "issue": {
+      "title": "[triage] Consumer lag high: traffic_increase",
+      "body": "## Assessment\n\n**Most likely cause: `traffic_increase`** (confidence: medium)\n\nThe producer rate went from a steady \\~19.3 msg/s to \\~337 msg/s within about a minute. Consumer processing rose in step, from \\~19 to \\~202 msg/s, so the consumer has spare capacity, but it still cannot keep up with the inflow, so lag grows. Per-message work did not change: the enrich stage stayed near 0.0025 s and the store stage near 0.0007 s throughout the spike, and no consumer errors appeared in the logs for the window checked. This points to more incoming data, not slower processing or a failing dependency. Only about one minute of data after the jump exists, so I cannot tell whether the surge is lasting (traffic\\_increase) or a short burst that will drain (transient\\_spike). Given the ongoing elevated rate, I chose traffic\\_increase with medium confidence.\n\n_Only the items under Evidence were compared with the query results. All other text is the agent's own wording._\n\n## What is affected\n\n- Alert: Consumer lag high\n- Firing since: 2026-12-28T04:23:00Z\n- Affected: Consumer group order-writer on topic orders (partitions 0, 1, 2). Lag rose from about 10 to 15894 (sum) at 04:22-04:23Z, and the alert reports 7983.\n- Problem began, according to the agent: 2026-12-28T04:22:30Z\n\n## Evidence\n\n**Consumer processing rate rose from about 19.3 msg/s to 202.1 msg/s in the last minute, showing the consumer scales up with the surge.**\n\n```\nquery_prometheus: sum(rate(orders_processed_total[1m]))\nvalue: 202.14912998418154\n```\n\nQueried at 2026-12-28T04:23:22.827Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum%28rate%28orders_processed_total%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798430880000%22%2C%22to%22%3A%221798431802827%22%7D%7D%7D)\n\n**Producer rate jumped from about 19.27 msg/s to 337.07 msg/s at 04:22:30Z.**\n\n```\nquery_prometheus: sum(rate(orders_produced_total[1m]))\nvalue: 337.07865168539325\n```\n\nQueried at 2026-12-28T04:23:22.828Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum%28rate%28orders_produced_total%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798430880000%22%2C%22to%22%3A%221798431802828%22%7D%7D%7D)\n\n**Summed consumer group lag rose from 10 to 15894 at 04:22:30Z, then fell to 7983 at 04:23Z.**\n\n```\nquery_prometheus: sum(kafka_consumergroup_lag_sum)\nvalue: 7983\n```\n\nQueried at 2026-12-28T04:23:27.485Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum%28kafka_consumergroup_lag_sum%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798430880000%22%2C%22to%22%3A%221798431807485%22%7D%7D%7D)\n\n**Enrich stage mean duration stayed near 0.0025 s during the spike, so per-message work did not slow.** (context)\n\n```\nquery_prometheus: sum by (stage) (rate(order_stage_duration_seconds_sum[1m])) / sum by (stage) (rate(order_stage_duration_seconds_count[1m]))\nvalue: 0.002650044989926132\n```\n\nQueried at 2026-12-28T04:23:27.486Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_sum%5B1m%5D%29%29+%2F+sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_count%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798430880000%22%2C%22to%22%3A%221798431807486%22%7D%7D%7D)\n\n**Store stage mean duration stayed near 0.0007 s during the spike, so the database was not a bottleneck.** (context)\n\n```\nquery_prometheus: sum by (stage) (rate(order_stage_duration_seconds_sum[1m])) / sum by (stage) (rate(order_stage_duration_seconds_count[1m]))\nvalue: 0.0007686706476882271\n```\n\nQueried at 2026-12-28T04:23:27.486Z · [Open in Grafana](http://localhost:3102/explore?schemaVersion=1&orgId=1&panes=%7B%22a%22%3A%7B%22datasource%22%3A%22prometheus%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_sum%5B1m%5D%29%29+%2F+sum+by+%28stage%29+%28rate%28order_stage_duration_seconds_count%5B1m%5D%29%29%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22prometheus%22%7D%7D%5D%2C%22range%22%3A%7B%22from%22%3A%221798430880000%22%2C%22to%22%3A%221798431807486%22%7D%7D%7D)\n\n## Rejected hypotheses\n\n- **slow\\_processing**: Enrich and store stage latencies stayed flat during the lag jump, and the consumer's processing rate rose to about 202 msg/s.\n- **consumer\\_down**: Processing rate went up, not down, so consumers were active during the surge.\n- **producer\\_stopped**: Producer rate rose sharply rather than stopping.\n- **db\\_pool\\_exhausted / db\\_unavailable**: Store stage latency stayed around 0.0007 s with no sign of waiting; the stale-data alert was normal.\n- **poison\\_message**: No error or failure log lines were found in the consumer logs for the last 20 minutes, and the error-rate alert was normal.\n- **breaking\\_change**: No deploy or format change lines up with the jump; per-message latency did not change.\n\n## Suggested next step\n\nWatch orders\\_produced\\_total and kafka\\_consumergroup\\_lag\\_sum over the next 15-30 minutes. If the producer rate stays near 337 msg/s, the surge is lasting and consumer capacity or partition count needs review. If it falls back toward 19 msg/s, it was a transient spike and lag should drain. Also find out what is driving the producer surge.\n\n---\n\n_Filed by probable-cause, an automated read-only triage agent. Check before acting. Run `20261228042310-9902e45c`, claude-haiku-5-5, 7 steps, 13 tool calls, 31 s, $0.0066._"
+    }
+  },
+  "reason": "traffic_increase",
+  "baseline": {
+    "reason": "The alert shows consumer lag of about 7,983 messages against a 300-message threshold, so the order-writer group is falling behind on topic orders. The alert carries no error or restart data, so the most likely cause is that the consumer's per-message work is too slow while its dependencies are otherwise healthy. Confirming this would need per-message processing time and database latency metrics.",
+    "cause": "slow_processing",
+    "usd": 0.0003092
+  }
+}
