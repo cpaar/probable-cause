@@ -112,7 +112,7 @@ This is a small demonstration, not a replacement for any of these:
 - **[HolmesGPT](https://github.com/HolmesGPT/holmesgpt)** is a general SRE agent with many integrations, including Kafka.
 - **[OpenSRE](https://github.com/Tracer-Cloud/opensre)** focuses on CI/CD reliability and also investigates production incidents.
 - **[o11y-bench](https://github.com/grafana/o11y-bench)** benchmarks agents on observability tasks. Its approach of
-  storing the truth as a query shaped the evaluation planned here. No code was taken from it.
+  storing the truth as a query shaped the evaluation here. No code was taken from it.
 
 What this project adds is narrow: reproducible faults in a data pipeline, a comparison
 with the same model without tools, and published results including the bad ones.
