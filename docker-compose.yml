@@ -1,0 +1,167 @@
+name: probable-cause
+
+x-pipeline: &pipeline
+  build: ${PIPELINE_DIR:-../probable-cause-sandbox}
+  image: probable-cause-pipeline
+  restart: unless-stopped
+
+services:
+  # --- the pipeline under observation -------------------------------------
+  kafka:
+    image: apache/kafka:4.4.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: -Xmx512m
+    healthcheck:
+      test: /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: pipeline
+      POSTGRES_PASSWORD: pipeline
+      POSTGRES_DB: pipeline
+    volumes:
+      - ${PIPELINE_DIR:-../probable-cause-sandbox}/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: pg_isready -U pipeline
+      interval: 3s
+      retries: 20
+
+  producer:
+    <<: *pipeline
+    command: src/producer.ts
+    environment: { KAFKA_BROKER: "kafka:9092", KAFKA_TOPIC: orders }
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  consumer:
+    <<: *pipeline
+    command: src/consumer.ts
+    environment:
+      KAFKA_BROKER: kafka:9092
+      KAFKA_TOPIC: orders
+      DATABASE_URL: postgres://pipeline:pipeline@postgres:5432/pipeline
+    depends_on:
+      kafka: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      producer: { condition: service_started }
+
+  # --- observability ------------------------------------------------------
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.12.0
+    command: ["--kafka.server=kafka:9092", "--topic.filter=^orders$$"]
+    restart: unless-stopped
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes: ["./stack/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+
+  loki:
+    image: grafana/loki:3.7.11
+    command: -config.file=/etc/loki/config.yaml
+    volumes: ["./stack/loki.yaml:/etc/loki/config.yaml:ro"]
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    command: run --disable-reporting /etc/alloy/config.alloy
+    volumes:
+      - ./stack/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on: [loki]
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SERVER_ROOT_URL: http://localhost:3000
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      WEBHOOK_HMAC_SECRET: ${WEBHOOK_HMAC_SECRET:?copy .env.example to .env first}
+    volumes: ["./stack/grafana/provisioning:/etc/grafana/provisioning:ro"]
+    healthcheck:
+      test: curl -sf http://localhost:3000/api/health
+      interval: 5s
+      retries: 30
+
+  # --- the agent's two systems, over MCP ----------------------------------
+  grafana-token:
+    image: node:24-bookworm-slim
+    command: node /bootstrap/grafana-token.mjs
+    environment:
+      GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - ./stack/bootstrap:/bootstrap:ro
+      - grafana-token:/token
+    depends_on:
+      grafana: { condition: service_healthy }
+
+  mcp-grafana:
+    image: grafana/mcp-grafana:2.10.0
+    # Read-only twice over: write tools are off, and the token is a Viewer's.
+    command:
+      - --transport=streamable-http
+      - --address=0.0.0.0:8000
+      - --allowed-hosts=mcp-grafana:8000
+      - --enabled-tools=datasource,prometheus,loki,alerting
+      - --disable-write
+      - --usage-stats=disabled
+    entrypoint: ["/app/mcp-grafana"]
+    environment:
+      GRAFANA_URL: http://grafana:3000
+      GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE: /token/grafana
+      MCP_GRAFANA_SERVER_TOKEN: ${MCP_GRAFANA_SERVER_TOKEN:?}
+    volumes: ["grafana-token:/token:ro"]
+    depends_on:
+      grafana-token: { condition: service_completed_successfully }
+
+  # Two instances, so the tool that writes is never in reach of the agent.
+  mcp-github-read:
+    image: ghcr.io/github/github-mcp-server:v2.4.2
+    command: ["http", "--read-only", "--tools=list_commits,get_commit"]
+
+  mcp-github-issues:
+    image: ghcr.io/github/github-mcp-server:v2.4.2
+    command: ["http", "--tools=issue_write"]
+
+  triage:
+    build: .
+    restart: unless-stopped
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      WEBHOOK_HMAC_SECRET: ${WEBHOOK_HMAC_SECRET:?}
+      MCP_GRAFANA_SERVER_TOKEN: ${MCP_GRAFANA_SERVER_TOKEN:?}
+      GITHUB_SANDBOX_REPO: ${GITHUB_SANDBOX_REPO:?}
+      GITHUB_READ_TOKEN: ${GITHUB_READ_TOKEN:-}
+      GITHUB_ISSUES_TOKEN: ${GITHUB_ISSUES_TOKEN:-}
+      TRIAGE_MODEL: ${TRIAGE_MODEL:-claude-haiku-5-5}
+      MAX_STEPS: ${MAX_STEPS:-15}
+      MAX_RUN_SECONDS: ${MAX_RUN_SECONDS:-300}
+      MAX_RUN_USD: ${MAX_RUN_USD:-0.05}
+      MAX_DAY_USD: ${MAX_DAY_USD:-1}
+    volumes: ["./data:/data"]
+    depends_on:
+      mcp-grafana: { condition: service_started }
+      mcp-github-read: { condition: service_started }
+      mcp-github-issues: { condition: service_started }
+
+volumes:
+  grafana-token:
